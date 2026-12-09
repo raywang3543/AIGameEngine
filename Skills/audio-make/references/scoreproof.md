@@ -61,7 +61,8 @@ data = result.to_dict()      # 脚本用的就是这份字典
 
 ## 本技能里的用法
 
-`scripts/repair_render.py` 的顺序：
+`scripts/repair_render.py` 的顺序（以下是**单步脚本的中间产物命名**；`pipeline.py` 收尾会把修复谱定名为
+`<name>.musicxml`、报告定名为 `Report.md` 并清理其余中间文件，见 SKILL.md「产物」）：
 
 1. `validate --json` → 记录问题；
 2. `convert()` → `<name>.repaired.musicxml`（同时拿到逐音符校验结果）；

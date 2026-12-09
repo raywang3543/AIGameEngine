@@ -138,8 +138,9 @@ function looksLikeAbc(text: string): boolean {
   return ABC_HEADER.test(text) || ABC_FIELD.test(text)
 }
 
-async function parseFile(file: File): Promise<{ score: Score; format: string; key: 'xml' | 'mxl' | 'abc' }> {
-  const buf = new Uint8Array(await file.arrayBuffer())
+type ParsedScore = { score: Score; format: string; key: 'xml' | 'mxl' | 'abc' }
+
+function parseBytes(buf: Uint8Array): ParsedScore {
   // .mxl 是 ZIP 容器，用魔数判断
   if (isZip(buf)) return { score: parseAuto(buf), format: 'MusicXML (.mxl 压缩)', key: 'mxl' }
   const text = new TextDecoder('utf-8').decode(buf)
@@ -147,6 +148,10 @@ async function parseFile(file: File): Promise<{ score: Score; format: string; ke
   if (looksLikeAbc(text)) return { score: parseAbc(text), format: 'ABC notation', key: 'abc' }
   // 两者都不像：交给 parseAuto 抛出明确的错误，避免把普通文本当成空乐谱
   return { score: parseAuto(text), format: 'MusicXML (.xml)', key: 'xml' }
+}
+
+async function parseFile(file: File): Promise<ParsedScore> {
+  return parseBytes(new Uint8Array(await file.arrayBuffer()))
 }
 
 // ---- Editor helpers ----
@@ -550,45 +555,83 @@ function undoEdit() {
   setEditStatus('已撤销上一步操作', 'ok')
 }
 
+// 文件与分享链接共用同一段装载逻辑
+function showLoaded(parsed: ParsedScore, name: string) {
+  score = parsed.score
+  sourceName = name
+  sourceFormat = parsed.key
+  dirty = false
+  undoStack = []
+  editDirty.textContent = '尚未修改'
+  editDirty.className = 'edit-dirty'
+  saveFormat.value = 'source'
+  saveBtn.disabled = true
+  downloadScoreBtn.disabled = true
+
+  refreshDerived()
+  infoFormat.textContent = parsed.format
+  infoCard.hidden = false
+  playerCard.hidden = false
+  editorCard.hidden = false
+  populateParts(score)
+}
+
+function showLoadFailure(message: string) {
+  score = null
+  midiBytes = null
+  sidecar = null
+  midi = null
+  exportBlocked = true
+  downloadBtn.disabled = true
+  downloadScoreBtn.disabled = true
+  saveBtn.disabled = true
+  infoCard.hidden = true
+  playerCard.hidden = true
+  editorCard.hidden = true
+  showError(message)
+}
+
 async function loadFile(file: File) {
   clearError()
   stopPlayback()
   resetRoll()
-
   try {
     if (file.size > 25 * 1024 * 1024) throw new Error('文件超过 25 MB，请换一个更小的乐谱。')
-
-    const parsed = await parseFile(file)
-    score = parsed.score
-    sourceName = file.name
-    sourceFormat = parsed.key
-    dirty = false
-    undoStack = []
-    editDirty.textContent = '尚未修改'
-    editDirty.className = 'edit-dirty'
-    saveFormat.value = 'source'
-    saveBtn.disabled = true
-    downloadScoreBtn.disabled = true
-
-    refreshDerived()
-    infoFormat.textContent = parsed.format
-    infoCard.hidden = false
-    playerCard.hidden = false
-    editorCard.hidden = false
-    populateParts(score)
+    showLoaded(await parseFile(file), file.name)
   } catch (err) {
-    score = null
-    midiBytes = null
-    sidecar = null
-    midi = null
-    exportBlocked = true
-    downloadBtn.disabled = true
-    downloadScoreBtn.disabled = true
-    saveBtn.disabled = true
-    infoCard.hidden = true
-    playerCard.hidden = true
-    editorCard.hidden = true
-    showError(`解析失败：${err instanceof Error ? err.message : String(err)}。请确认文件是有效的 MusicXML 或 ABC 乐谱。`)
+    showLoadFailure(`解析失败：${err instanceof Error ? err.message : String(err)}。请确认文件是有效的 MusicXML 或 ABC 乐谱。`)
+  }
+}
+
+// MCP create_editor_link 生成的分享链接：乐谱压缩后放在 #score= 中，不上传服务器。
+async function inflateBase64Url(encoded: string): Promise<string> {
+  const padded = encoded.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(encoded.length / 4) * 4, '=')
+  const bytes = Uint8Array.from(atob(padded), (ch) => ch.charCodeAt(0))
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
+  return await new Response(stream).text()
+}
+
+async function loadFromHash() {
+  const hash = location.hash.replace(/^#/, '')
+  if (!hash) return
+  const encoded = new URLSearchParams(hash).get('score')
+  if (!encoded) return
+  try {
+    const payload = JSON.parse(await inflateBase64Url(encoded)) as {
+      v: number; format: string; name: string; data: string
+    }
+    if (payload.v !== 1 || !['xml', 'mxl', 'abc'].includes(payload.format) || typeof payload.data !== 'string') {
+      throw new Error('链接中的乐谱版本或格式不受支持。')
+    }
+    let bytes: Uint8Array
+    if (payload.format === 'mxl') {
+      bytes = Uint8Array.from(atob(payload.data), (ch) => ch.charCodeAt(0))
+    } else {
+      bytes = new TextEncoder().encode(payload.data)
+    }
+    showLoaded(parseBytes(bytes), payload.name || '分享的乐谱')
+  } catch (err) {
+    showLoadFailure(`从链接载入乐谱失败：${err instanceof Error ? err.message : String(err)}。`)
   }
 }
 
@@ -944,9 +987,12 @@ window.addEventListener('keydown', (e) => {
   undoEdit()
 })
 
+window.addEventListener('hashchange', () => { void loadFromHash() })
+
 window.addEventListener('resize', () => {
   if (midi) drawRoll()
 })
 
 renderEditorGroups()
 updatePitchPreview()
+void loadFromHash()

@@ -84,7 +84,7 @@ async function serveApp(request) {
 
 let window;
 
-function showWindow() {
+function showWindow(sharedUrl) {
   if (!window) {
     window = new BrowserWindow({
       width: 1180,
@@ -110,7 +110,8 @@ function showWindow() {
     });
   }
 
-  const target = DEV_URL ? `${DEV_URL}/` : APP_URL;
+  // 分享链接（#score=...）来自 MCP 的 create_editor_link，优先于默认首页
+  const target = sharedUrl || (DEV_URL ? `${DEV_URL}/` : APP_URL);
   if (window.webContents.getURL() !== target) {
     void window.loadURL(target).catch((error) => {
       if (error.code !== "ERR_ABORTED") console.error("打开 MidiConverter 失败", error);
@@ -124,7 +125,10 @@ app.setName("MidiConverter");
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => showWindow());
+  app.on("second-instance", (_event, argv) => {
+    const shared = argv.find((arg) => arg.startsWith(`${SCHEME}://${HOST}/#score=`));
+    showWindow(shared);
+  });
   app.on("activate", () => showWindow());
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();

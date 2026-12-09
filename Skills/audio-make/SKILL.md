@@ -1,11 +1,12 @@
 ---
 name: audio-make
-description: 从乐谱或音乐描述生成 MIDI + SVG 五线谱 + WAV + MP3 的完整管线。按关键词从 music21 内置曲库或 thesession.org 检索曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 进程内渲染 WAV、lameenc 编码 MP3（只依赖 Python 环境，不需要 fluidsynth / ffmpeg 等命令行程序）。只要用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”，就使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
+description: 从乐谱或音乐描述生成最终 MusicXML 乐谱 + SVG 五线谱 + WAV + MIDI + MP3 + Report.md 的完整管线（交付目录只保留这 6 类文件，中间产物自动清理）。按关键词从 music21 内置曲库或 thesession.org 检索曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 进程内渲染 WAV、lameenc 编码 MP3（只依赖 Python 环境，不需要 fluidsynth / ffmpeg 等命令行程序）。只要用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”，就使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
 ---
 
 # 乐谱管线（audio-make）
 
-把「一段音乐描述或一份乐谱」变成四件套产物：**MIDI + SVG 五线谱 + WAV + MP3**，外加一份校验报告。
+把「一段音乐描述或一份乐谱」变成 6 类交付文件：**最终 MusicXML 乐谱 + SVG 五线谱 + WAV + MIDI + MP3 + Report.md**。
+中间产物（原始谱、编曲谱、修复谱、各步 JSON 报告）在管线结束前自动清理，交付目录不留冗余。
 
 ## 管线
 
@@ -21,9 +22,13 @@ description: 从乐谱或音乐描述生成 MIDI + SVG 五线谱 + WAV + MP3 的
                     │  .repaired.musicxml + .svg + 报告
                     ▼
         render_audio.py（MIDI → tinysoundfont → WAV → lameenc → MP3）
+                    │
+                    ▼
+        pipeline.py 收尾规整（finalize_output）：
+          修复谱定名 <name>.musicxml、报告定名 Report.md、清理中间产物、校验 6 类文件
 ```
 
-音频始终基于**修复后**的乐谱渲染，因此听到的内容与谱面一致。
+音频始终基于**修复后**的乐谱渲染，因此听到的内容与谱面一致；交付目录里这份谱就是 `<name>.musicxml`。
 
 ## 可移植性
 
@@ -85,6 +90,7 @@ python3 scripts/pipeline.py --query "bach" --source corpus --limit 5 --pick 0
 python3 scripts/pipeline.py --query "cooley's" --list
 
 # 换输出根目录（子目录规则不变）：--out-dir ~/Music/scores
+# 排查问题时保留中间产物：--keep-intermediates（默认清理）
 ```
 
 常用组合：
@@ -103,6 +109,8 @@ python3 scripts/pipeline.py --input a.abc --append b.abc --suite-title "Set"
 ```
 
 分步执行时用单步脚本：`fetch_score.py`（取谱）、`compose.py`（二次创作）、`repair_render.py`（修复 + SVG + 报告）、`render_audio.py`（MIDI/WAV/MP3）。每个脚本都支持 `--json` 便于程序化处理，`--help` 查看全部参数。
+**单步脚本的产物是中间态，规整只由 `pipeline.py` 保证**：调试时把它们的 `--out-dir` 指到临时目录，
+不要指向交付目录，否则会重新引入中间文件。
 
 ## 游戏 BGM：音色库选型与响度统一
 
@@ -186,37 +194,46 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
 
 操作按固定顺序应用：`append → sections → meter → transpose → tempo → instrument → vary → harmonize → intro → outro`。顺序影响结果（例如先截取再移调，和先移调再截取得到的日志不同）。完整语义、限制与例子见 `references/compose-ops.md`。
 
-## 产物
+## 产物（交付目录只保留 6 类文件）
 
-`--out-dir` 根目录（默认 `./output`）下会得到 `<name>/` 子目录，里面是：
+`--out-dir` 根目录（默认 `./output`）下会得到 `<name>/` 子目录。管线结束前会做一次「规整」：
+把修复后的乐谱定名为 `<name>.musicxml`、报告定名为 `Report.md`，**清理全部中间产物**。
+单页谱面时目录里恰好是下面 6 个文件：
 
 | 文件 | 内容 |
 | --- | --- |
-| `<name>.mid` | MIDI（由修复后的乐谱经 scoreproof 校验转换） |
-| `<name>.svg` | 五线谱（Verovio 雕刻，多页时会有多个文件） |
+| `<name>.musicxml` | 最终乐谱（scoreproof 修复后；音频与谱面的共同来源） |
+| `<name>.svg` | 五线谱（Verovio 雕刻；多页时每页一个 SVG，见下方说明） |
 | `<name>.wav` | tinysoundfont 渲染的音频（16-bit 立体声，默认无额外尾音，便于 BGM 无缝循环） |
+| `<name>.mid` | MIDI（由最终乐谱经 scoreproof 校验转换） |
 | `<name>.mp3` | lameenc 编码的 MP3（默认 192k；`--mp3-encoder ffmpeg` 可改走 pydub + ffmpeg） |
-| `<name>.report.md` / `.report.json` | 完整报告：来源、创作记录、修复项、置信度、音频参数、产物清单 |
-| `<name>.repaired.musicxml` | 修复后的乐谱（音频与谱面的共同来源） |
-| `<name>.arranged.musicxml` | 规范化 / 二次创作后的乐谱（**总会生成**；未做创作时只补齐声部名与空小节） |
-| `<name>.source.abc` / `.musicxml` | 检索得到的原始谱（含合成的 ABC 头与速度） |
+| `Report.md` | 完整报告：来源、创作记录、修复项、置信度、音频参数、产物清单 |
 
-**报告里的路径是相对报告文件的**：`.report.md` / `.report.json` / `.repair.*` / `.audio.json` 里所有路径都相对
-**报告文件所在目录**书写（同一目录的产物就是纯文件名）。所以把整个输出目录复制或移动到别处，产物路径依然有效。
+**多页谱面是唯一例外**：SVG 按页拆成多个文件（`<name>.svg`、`<name>-2.svg` …），其余 5 类各 1 个，
+报告「产物清单」会逐页列出。这是谱面完整性的要求，不视为多余产物。
+
+**被清理的中间产物**：`<name>.source.abc/.musicxml`（原始谱）、`<name>.arranged.musicxml`（编曲谱）、
+`<name>.repaired.musicxml`（修复谱，已定名为 `<name>.musicxml`）、`<name>.repair.json` / `.audio.json` /
+`.report.json` / `.repair.md` / `.compose.json`（各步报告）、`--png` 生成的 PNG 预览。
+需要排查问题时加 `--keep-intermediates` 保留它们（此时仍会额外生成 `<name>.musicxml` 与 `Report.md`）。
+
+**报告里的路径是相对报告文件的**：`Report.md` 里所有路径都相对**报告文件所在目录**书写
+（同一目录的产物就是纯文件名），并且只指向这 6 类交付文件，不会出现已清理中间文件的死链。
+所以把整个输出目录复制或移动到别处，产物路径依然有效。
 两点例外：输入谱与音色库如果在输出目录之外，会写成 `../…` 形式——只移动输出目录时这两条会失效，需要时用 `--out-dir` 重新生成。
 终端摘要与 `--json` 仍打印绝对路径，便于直接打开。
 
 **每首音乐一个目录**：默认输出根目录是 `./output`，每次生成都会在根目录下建一个以音乐名为名的子目录
-（`output/<name>/`），该曲的全部产物与报告都放在里面——多次生成不会互相覆盖，整首曲子可以连同报告一起移动或删除。
+（`output/<name>/`），该曲的全部交付文件与报告都放在里面——多次生成不会互相覆盖，整首曲子可以连同报告一起移动或删除。
 `--out-dir` 改的是**根目录**，子目录规则不变。
 
 **输出目录就是最终目录**：`--out-dir` 直接指向你要交付的根目录（默认 `./output`），不要先在临时目录生成再复制。
 
 ## 交付前必须确认
 
-1. **四件套齐全**：`pipeline.py` 结束时会自检，缺文件会直接报错；不要在它报错后仍然声称完成。
-2. **SVG 是真谱面**：报告里 `render.svg.valid` 必须为 `true`。想亲眼确认就加 `--png` 导出预览并打开查看。
-3. **报告里的置信度与复检**：关注 `repair.confidence`（`exact`/`high`/`medium`/`low`）、`note_recall`，
+1. **6 类交付文件齐全**：`pipeline.py` 结束时会自检（清理中间产物后逐个校验存在且非空），缺文件会直接报错；不要在它报错后仍然声称完成。单页谱面时目录里恰好 6 个文件；多页谱面时 SVG 会多出几页，见「产物」章节。
+2. **SVG 是真谱面**：`Report.md` 的「五线谱（SVG）」章节必须显示"谱面内容校验：通过"。想亲眼确认就加 `--png --keep-intermediates` 导出 PNG 预览并打开查看（这两个参数会临时打破"只留 6 个文件"的规范，检查完删掉 PNG 即可）。
+3. **报告里的置信度与复检**：关注 `Report.md`（或 `--json` 输出）里的 `repair.confidence`（`exact`/`high`/`medium`/`low`）、`note_recall`，
    以及 `repair.summary.issues`（修复前）与 `issues_after`（修复后复检）。置信度低于 `high`、
    或复检后仍有问题时，要在回复里说明。
 4. **音频时长可能长于谱面时值**：MIDI 导出会**展开反复记号**，所以带 `|:` `:|` 的曲子音频会按反复次数变长，
@@ -225,8 +242,8 @@ python3 scripts/pipeline.py --input level1.mid --name level1 \
    报告会提示，可用 `--tempo` 覆盖。
 6. **和声编配是启发式的**：`--harmonize` 用规则选和弦，不是人工校对。交付时必须说明这一点，建议用户听一遍。
 7. **来源与权利**：thesession.org 与 music21 曲库的曲目版权各自独立，公开发布前提醒用户确认权利状况。
-8. **音频引擎**：报告的 `audio.engine` 记录实际使用的 WAV 引擎（tinysoundfont）、MP3 编码器（lameenc 或 pydub+ffmpeg）与音色库路径；若 MP3 回退到了 ffmpeg，要在回复里说明。
-9. **报告路径**：报告里的路径相对报告文件所在目录；交付前确认产物路径能在报告旁边解析到（`../…` 形式的输入谱/音色库除外）。若发现报告里是绝对路径，说明用的是旧版本脚本，重跑即可。
+8. **音频引擎**：`Report.md` 的「音频」章节（或 `--json` 的 `audio.engine`）记录实际使用的 WAV 引擎（tinysoundfont）、MP3 编码器（lameenc 或 pydub+ffmpeg）与音色库路径；若 MP3 回退到了 ffmpeg，要在回复里说明。
+9. **报告路径**：`Report.md` 里的路径相对报告文件所在目录，且只指向 6 类交付文件；交付前确认产物路径能在报告旁边解析到（`../…` 形式的输入谱/音色库除外）。若发现报告里是绝对路径，说明用的是旧版本脚本，重跑即可。
 
 ## 已知坑（都已在脚本内处理）
 
@@ -270,5 +287,5 @@ audio-make/
 │   └── troubleshooting.md # 环境与常见故障
 ├── examples/
 │   └── drowsy-maggie.abc  # 可直接用于自测的示例
-└── output/                # 运行产物（默认根目录；每首音乐一个子目录 output/<name>/）
+└── output/                # 交付产物（默认根目录；每首音乐一个子目录 output/<name>/，内含 6 类交付文件）
 ```

@@ -61,5 +61,6 @@ python3 scripts/env_check.py --full
 
 ## 仍然失败时
 
-保留 `--json` 输出与 `<name>.report.json`，它们记录了每一步的实际参数与 scoreproof 的校验结果，
-比终端摘要更适合定位问题。
+保留 `--json` 输出与 `Report.md`，并加 `--keep-intermediates` 留住中间产物
+（`<name>.repair.json` / `.audio.json` / `.source.abc` / `.arranged.musicxml` / `.repaired.musicxml` 等）。
+它们记录了每一步的实际参数与 scoreproof 的校验结果，比终端摘要更适合定位问题。

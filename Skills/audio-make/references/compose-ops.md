@@ -10,7 +10,7 @@ append → sections → meter → transpose → tempo → instrument → vary �
 例如「先截取 1-8 小节再移调」与「先移调再截取」得到的日志不同；`--append` 必须最先执行，
 因为它决定了后续所有操作处理的材料。
 
-每个操作都会往创作日志里写一条记录，最终进入 `<name>.report.md` 的「二次创作」章节。
+每个操作都会往创作日志里写一条记录，最终进入 `Report.md` 的「二次创作」章节。
 
 ---
 
