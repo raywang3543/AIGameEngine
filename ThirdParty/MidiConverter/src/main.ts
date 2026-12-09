@@ -5,14 +5,19 @@ const { Midi } = midiPkg
 import {
   parseAuto,
   parseAbc,
+  serialize,
+  serializeCompressed,
+  serializeAbc,
   validate,
   getAllNotes,
-  getMeasureCount,
   getPartCount,
+  getPartInfo,
+  getMeasureCount,
   type Score,
 } from 'musicxml-io'
 import { exportMidiWithTimingMap } from 'musicxml-io/midi'
 import type { TimingSidecar } from 'musicxml-io'
+import { OP_GROUPS, normalizeResult, type OpContext, type OpDef, type FieldDef } from './editor-ops'
 
 // ---- DOM helpers ----
 function el<T extends Element>(id: string): T {
@@ -50,6 +55,25 @@ const timbreSelect = el<HTMLSelectElement>('timbreSelect')
 const volumeEl = el<HTMLInputElement>('volume')
 const exportMeta = el<HTMLElement>('exportMeta')
 const downloadBtn = el<HTMLButtonElement>('downloadBtn')
+const downloadScoreBtn = el<HTMLButtonElement>('downloadScoreBtn')
+
+// ---- Editor DOM ----
+const editorCard = el<HTMLElement>('editorCard')
+const editPart = el<HTMLSelectElement>('editPart')
+const editMeasure = el<HTMLSelectElement>('editMeasure')
+const editNote = el<HTMLSelectElement>('editNote')
+const editVoice = el<HTMLInputElement>('editVoice')
+const editStaff = el<HTMLInputElement>('editStaff')
+const editPosition = el<HTMLInputElement>('editPosition')
+const editStep = el<HTMLSelectElement>('editStep')
+const editAlter = el<HTMLSelectElement>('editAlter')
+const editOctave = el<HTMLInputElement>('editOctave')
+const editPitchPreview = el<HTMLElement>('editPitchPreview')
+const editStatus = el<HTMLElement>('editStatus')
+const editGroups = el<HTMLElement>('editGroups')
+const editDirty = el<HTMLElement>('editDirty')
+const saveFormat = el<HTMLSelectElement>('saveFormat')
+const saveBtn = el<HTMLButtonElement>('saveBtn')
 
 // ---- State ----
 let score: Score | null = null
@@ -57,9 +81,13 @@ let midiBytes: Uint8Array | null = null
 let sidecar: TimingSidecar | null = null
 let midi: MidiType | null = null
 let sourceName = ''
+let sourceFormat: 'xml' | 'mxl' | 'abc' = 'xml'
 let durationSec = 0
 // 校验存在 error 时为 true：仍可试听，但禁止下载，避免导出与原谱不一致的 MIDI
 let exportBlocked = false
+// 编辑状态
+let dirty = false
+let undoStack: Score[] = []
 
 let synth: Tone.PolySynth<Tone.Synth> | null = null
 let drum: Tone.MembraneSynth | null = null
@@ -110,15 +138,416 @@ function looksLikeAbc(text: string): boolean {
   return ABC_HEADER.test(text) || ABC_FIELD.test(text)
 }
 
-async function parseFile(file: File): Promise<{ score: Score; format: string }> {
+async function parseFile(file: File): Promise<{ score: Score; format: string; key: 'xml' | 'mxl' | 'abc' }> {
   const buf = new Uint8Array(await file.arrayBuffer())
   // .mxl 是 ZIP 容器，用魔数判断
-  if (isZip(buf)) return { score: parseAuto(buf), format: 'MusicXML (.mxl 压缩)' }
+  if (isZip(buf)) return { score: parseAuto(buf), format: 'MusicXML (.mxl 压缩)', key: 'mxl' }
   const text = new TextDecoder('utf-8').decode(buf)
-  if (MUSICXML_ROOT.test(text)) return { score: parseAuto(text), format: 'MusicXML (.xml)' }
-  if (looksLikeAbc(text)) return { score: parseAbc(text), format: 'ABC notation' }
+  if (MUSICXML_ROOT.test(text)) return { score: parseAuto(text), format: 'MusicXML (.xml)', key: 'xml' }
+  if (looksLikeAbc(text)) return { score: parseAbc(text), format: 'ABC notation', key: 'abc' }
   // 两者都不像：交给 parseAuto 抛出明确的错误，避免把普通文本当成空乐谱
-  return { score: parseAuto(text), format: 'MusicXML (.xml)' }
+  return { score: parseAuto(text), format: 'MusicXML (.xml)', key: 'xml' }
+}
+
+// ---- Editor helpers ----
+function setEditStatus(message: string, kind: 'ok' | 'err' | 'warn') {
+  editStatus.textContent = message
+  editStatus.className = `edit-status ${kind}`
+  editStatus.hidden = false
+  window.setTimeout(() => { editStatus.hidden = true }, 6000)
+}
+
+function currentPitch() {
+  return {
+    step: editStep.value as 'C' | 'D' | 'E' | 'F' | 'G' | 'A' | 'B',
+    alter: Number(editAlter.value) || 0,
+    octave: Number(editOctave.value) || 4,
+  }
+}
+
+function updatePitchPreview() {
+  const alter = Number(editAlter.value) || 0
+  const sign = alter < 0 ? '♭'.repeat(-alter) : alter > 0 ? '♯'.repeat(alter) : ''
+  editPitchPreview.textContent = `${editStep.value}${sign}${editOctave.value || '4'}`
+}
+
+// 用 partIndex / measureIndex 定位当前音符列表（只含非休止音符，匹配 noteIndex 语义）
+function notesInMeasure(s: Score, partIndex: number, measureIndex: number) {
+  const part = s.parts[partIndex]
+  const measure = part?.measures[measureIndex]
+  if (!measure) return [] as Array<{ noteIndex: number; label: string; voice: string; staff: number; position: number }>
+  let idx = 0
+  let position = 0
+  const list: Array<{ noteIndex: number; label: string; voice: string; staff: number; position: number }> = []
+  for (const entry of measure.entries) {
+    if (entry.type === 'note' && !entry.rest) {
+      const p = entry.pitch
+      const name = p ? `${p.step}${p.alter ? (p.alter > 0 ? '♯' : '♭') : ''}${p.octave}` : '无音高'
+      const notePos = entry.chord ? Math.max(0, position - (entry.duration || 0)) : position
+      list.push({
+        noteIndex: idx, label: `#${idx + 1} ${name} (${entry.noteType ?? `${entry.duration}div`})`,
+        voice: entry.voice ?? '1', staff: entry.staff ?? 1, position: notePos,
+      })
+      idx++
+    }
+    if (entry.type === 'note' && !entry.chord) position += entry.duration
+    else if (entry.type === 'backup') position -= entry.duration
+    else if (entry.type === 'forward') position += entry.duration
+  }
+  return list
+}
+
+function selectedContext(s: Score): OpContext | null {
+  const partIndex = Number(editPart.value)
+  const measureIndex = Number(editMeasure.value)
+  const part = s.parts[partIndex]
+  const measure = part?.measures[measureIndex]
+  if (!part || !measure) return null
+  const noteList = notesInMeasure(s, partIndex, measureIndex)
+  const noteIndex = noteList.length ? Number(editNote.value) : -1
+  const picked = noteList[noteIndex] ?? null
+  return {
+    partIndex,
+    partId: part.id,
+    measureIndex,
+    measureNumber: measure.number,
+    noteIndex,
+    note: picked ? (() => {
+      let idx = 0
+      for (const e of measure.entries) {
+        if (e.type === 'note' && !e.rest) {
+          if (idx === noteIndex) return e
+          idx++
+        }
+      }
+      return null
+    })() : null,
+    voice: picked?.voice || editVoice.value.trim() || '1',
+    staff: picked?.staff ?? (Number(editStaff.value) || 1),
+    position: picked ? picked.position : (Number(editPosition.value) || 0),
+    pitch: currentPitch(),
+  }
+}
+
+function populateParts(s: Score) {
+  editPart.innerHTML = ''
+  s.parts.forEach((part, i) => {
+    const info = getPartInfo(s, part.id)
+    const opt = document.createElement('option')
+    opt.value = String(i)
+    opt.textContent = `${i + 1}. ${info?.name || part.id}`
+    editPart.appendChild(opt)
+  })
+  populateMeasures(s)
+}
+
+function populateMeasures(s: Score) {
+  const part = s.parts[Number(editPart.value)]
+  editMeasure.innerHTML = ''
+  if (!part) return
+  part.measures.forEach((m, i) => {
+    const opt = document.createElement('option')
+    opt.value = String(i)
+    opt.textContent = `第 ${m.number} 小节`
+    editMeasure.appendChild(opt)
+  })
+  populateNotes(s)
+}
+
+function populateNotes(s: Score) {
+  const list = notesInMeasure(s, Number(editPart.value), Number(editMeasure.value))
+  editNote.innerHTML = ''
+  if (!list.length) {
+    const opt = document.createElement('option')
+    opt.value = ''
+    opt.textContent = '（本小节没有音符）'
+    editNote.appendChild(opt)
+    editNote.disabled = true
+    return
+  }
+  editNote.disabled = false
+  list.forEach(item => {
+    const opt = document.createElement('option')
+    opt.value = String(item.noteIndex)
+    opt.textContent = item.label
+    editNote.appendChild(opt)
+  })
+  syncTargetFields(s)
+}
+
+function syncTargetFields(s: Score) {
+  const ctx = selectedContext(s)
+  if (!ctx) return
+  editVoice.value = ctx.voice
+  editStaff.value = String(ctx.staff)
+  editPosition.value = String(ctx.position)
+  // 选中音符时，把音高栏同步为该音符音高，方便"改音高/加和弦"直接微调
+  if (ctx.note?.pitch) {
+    editStep.value = ctx.note.pitch.step
+    editAlter.value = String(ctx.note.pitch.alter ?? 0)
+    editOctave.value = String(ctx.note.pitch.octave)
+    updatePitchPreview()
+  }
+  refreshOpAvailability(ctx)
+}
+
+function refreshOpAvailability(ctx: OpContext) {
+  for (const row of editGroups.querySelectorAll<HTMLElement>('.op-row')) {
+    const btn = row.querySelector<HTMLButtonElement>('.op-run')
+    if (!btn) continue
+    const needs = btn.dataset.needs
+    let disabled = false
+    if (needs === 'note') disabled = ctx.noteIndex < 0
+    if (needs === 'measure') disabled = ctx.measureIndex < 0
+    if (needs === 'part') disabled = ctx.partIndex < 0
+    btn.disabled = disabled
+    btn.title = disabled ? '请先在上方选择有效的目标' : ''
+  }
+}
+
+function renderEditorGroups() {
+  editGroups.innerHTML = ''
+  OP_GROUPS.forEach((group, gi) => {
+    const details = document.createElement('details')
+    details.className = 'edit-group'
+    if (gi === 0) details.open = true
+    const summary = document.createElement('summary')
+    summary.textContent = group.title
+    const count = document.createElement('span')
+    count.className = 'group-count'
+    count.textContent = `${group.ops.length} 项`
+    summary.appendChild(count)
+    details.appendChild(summary)
+
+    const list = document.createElement('div')
+    list.className = 'op-list'
+    for (const op of group.ops) list.appendChild(renderOpRow(op))
+    details.appendChild(list)
+    editGroups.appendChild(details)
+  })
+}
+
+function renderOpRow(op: OpDef): HTMLElement {
+  const row = document.createElement('div')
+  row.className = 'op-row'
+  row.dataset.op = op.id
+
+  const label = document.createElement('div')
+  label.className = 'op-label'
+  label.textContent = op.label
+  if (op.hint) {
+    const small = document.createElement('small')
+    small.textContent = op.hint
+    label.appendChild(small)
+  }
+  row.appendChild(label)
+
+  for (const field of op.fields) row.appendChild(renderField(field))
+
+  const run = document.createElement('button')
+  run.type = 'button'
+  run.className = 'op-run'
+  run.textContent = '执行'
+  run.dataset.run = op.id
+  if (op.needs) run.dataset.needs = op.needs
+  row.appendChild(run)
+  return row
+}
+
+function renderField(field: FieldDef): HTMLElement {
+  const wrap = document.createElement('label')
+  wrap.className = 'op-field'
+  const name = document.createElement('span')
+  name.textContent = field.label
+  wrap.appendChild(name)
+
+  let input: HTMLInputElement | HTMLSelectElement
+  if (field.kind === 'select') {
+    const sel = document.createElement('select')
+    for (const [value, text] of field.options ?? []) {
+      const opt = document.createElement('option')
+      opt.value = value
+      opt.textContent = text
+      sel.appendChild(opt)
+    }
+    if (field.def !== undefined) sel.value = String(field.def)
+    input = sel
+  } else if (field.kind === 'check') {
+    const chk = document.createElement('input')
+    chk.type = 'checkbox'
+    chk.checked = Boolean(field.def)
+    input = chk
+  } else {
+    const inp = document.createElement('input')
+    if (field.kind === 'num') {
+      inp.type = 'number'
+      if (field.min !== undefined) inp.min = String(field.min)
+      if (field.max !== undefined) inp.max = String(field.max)
+      inp.value = String(field.def ?? 0)
+    } else if (field.kind === 'color') {
+      inp.type = 'color'
+      inp.value = String(field.def ?? '#FF0000')
+    } else {
+      inp.type = 'text'
+      inp.value = String(field.def ?? '')
+    }
+    input = inp
+  }
+  input.dataset.key = field.key
+  input.dataset.fieldKind = field.kind
+  wrap.appendChild(input)
+  return wrap
+}
+
+function readOpValues(row: HTMLElement): Record<string, unknown> {
+  const values: Record<string, unknown> = {}
+  for (const input of row.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-key]')) {
+    const kind = input.dataset.fieldKind
+    const key = input.dataset.key!
+    if (kind === 'check') values[key] = (input as HTMLInputElement).checked
+    else if (kind === 'num') values[key] = Number(input.value)
+    else values[key] = input.value
+  }
+  return values
+}
+
+// 应用一次编辑，随后完整刷新派生状态（Score → MIDI / 校验 / 信息 / 卷帘 / 时间轴）
+function applyEdit(opId: string, values: Record<string, unknown>) {
+  if (!score) return
+  const op = OP_GROUPS.flatMap(g => g.ops).find(o => o.id === opId)
+  if (!op) return
+  const ctx = selectedContext(score)
+  if (!ctx) return
+
+  const result = normalizeResult(op.run(score, ctx, values))
+  if (!result.score) {
+    setEditStatus(`操作失败：${result.error}`, 'err')
+    return
+  }
+
+  undoStack.push(score)
+  score = result.score
+  dirty = true
+  editDirty.textContent = '有未保存的修改'
+  editDirty.className = 'edit-dirty dirty'
+  downloadScoreBtn.disabled = false
+  saveBtn.disabled = false
+
+  const opLabel = op.label
+  refreshDerived()
+  setEditStatus(`已执行「${opLabel}」`, 'ok')
+  populateParts(score)
+}
+
+// 编辑或载入后统一刷新所有派生数据
+function refreshDerived() {
+  if (!score) return
+  stopPlayback()
+
+  const result = validate(score)
+  const notes = getAllNotes(score).length
+  const measures = getMeasureCount(score)
+  const parts = getPartCount(score)
+  const hasErrors = result.errors.length > 0
+  const isEmpty = notes === 0
+  exportBlocked = hasErrors || isEmpty
+
+  infoTitle.textContent = safeTitle(score)
+  infoParts.textContent = `${parts} 个`
+  infoMeasures.textContent = `${measures} 小节`
+  infoNotes.textContent = `${notes} 个`
+  infoFormat.textContent = sourceFormat === 'abc' ? 'ABC notation' : sourceFormat === 'mxl' ? 'MusicXML (.mxl 压缩)' : 'MusicXML (.xml)'
+
+  if (hasErrors) {
+    validationMsg.textContent = `校验发现 ${result.errors.length} 处错误，已停止导出：${result.errors[0].message}${result.errors.length > 1 ? ' …' : ''}`
+    validationMsg.className = 'validation err'
+    validationMsg.hidden = false
+  } else if (isEmpty) {
+    validationMsg.textContent = '乐谱中没有任何音符，已停止导出。'
+    validationMsg.className = 'validation err'
+    validationMsg.hidden = false
+  } else if (result.warnings.length > 0) {
+    validationMsg.textContent = `可正常转换，但有 ${result.warnings.length} 条提示：${result.warnings[0].message}${result.warnings.length > 1 ? ' …' : ''}`
+    validationMsg.className = 'validation warn'
+    validationMsg.hidden = false
+  } else {
+    validationMsg.textContent = '乐谱结构校验通过。'
+    validationMsg.className = 'validation ok'
+    validationMsg.hidden = false
+  }
+
+  try {
+    const exported = exportMidiWithTimingMap(score, { defaultTempo: 120 })
+    midiBytes = exported.midi
+    sidecar = exported.sidecar
+    durationSec = sidecar.durationSec
+    midi = new Midi(midiBytes)
+    durationSec = Math.max(durationSec, midi.duration)
+    infoDuration.textContent = fmtTime(durationSec)
+    timeTotal.textContent = fmtTime(durationSec)
+    exportMeta.textContent = exportBlocked
+      ? `${safeTitle(score)} · ${hasErrors ? '校验未通过，已停止导出' : '没有可导出的音符'}`
+      : `${safeTitle(score)} · ${(midiBytes.byteLength / 1024).toFixed(1)} KB · ${midi.tracks.length} 条音轨`
+  } catch (err) {
+    midiBytes = null
+    midi = null
+    exportBlocked = true
+    exportMeta.textContent = `MIDI 生成失败：${err instanceof Error ? err.message : String(err)}`
+  }
+
+  downloadBtn.disabled = exportBlocked
+  downloadScoreBtn.disabled = !score || getAllNotes(score).length === 0
+  buildSchedule()
+  drawRoll()
+}
+
+// 按目标格式序列化当前 Score（source = 保持原格式）
+function serializeCurrent(target: string): { bytes: BlobPart; ext: string; mime: string } | null {
+  if (!score) return null
+  const fmt = target === 'source' ? sourceFormat : target
+  if (fmt === 'abc') {
+    return { bytes: serializeAbc(score), ext: '.abc', mime: 'text/plain;charset=utf-8' }
+  }
+  if (fmt === 'mxl') {
+    const compressed = serializeCompressed(score)
+    return { bytes: compressed as unknown as BlobPart, ext: '.mxl', mime: 'application/vnd.recordare.musicxml' }
+  }
+  return { bytes: serialize(score), ext: '.xml', mime: 'application/vnd.recordare.musicxml+xml' }
+}
+
+function baseSourceName(): string {
+  return sourceName.replace(/\.[^.]+$/, '') || safeTitle(score!) || 'score'
+}
+
+// 共用的下载实现：两个下载按钮走完全相同的 blob + a.download 路径
+function triggerDownload(bytes: BlobPart, mime: string, filename: string) {
+  const blob = new Blob([bytes], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function downloadScore(target: string) {
+  const out = serializeCurrent(target)
+  if (!out) return
+  const suffix = target === 'source' ? out.ext : `-edited${out.ext}`
+  triggerDownload(out.bytes, out.mime, `${baseSourceName()}${suffix}`)
+}
+
+function undoEdit() {
+  if (!score || undoStack.length === 0) return
+  score = undoStack.pop()!
+  dirty = undoStack.length > 0 || dirty
+  editDirty.textContent = undoStack.length > 0 ? '有未保存的修改' : '尚未修改'
+  editDirty.className = undoStack.length > 0 ? 'edit-dirty dirty' : 'edit-dirty'
+  refreshDerived()
+  populateParts(score)
+  setEditStatus('已撤销上一步操作', 'ok')
 }
 
 async function loadFile(file: File) {
@@ -132,63 +561,21 @@ async function loadFile(file: File) {
     const parsed = await parseFile(file)
     score = parsed.score
     sourceName = file.name
+    sourceFormat = parsed.key
+    dirty = false
+    undoStack = []
+    editDirty.textContent = '尚未修改'
+    editDirty.className = 'edit-dirty'
+    saveFormat.value = 'source'
+    saveBtn.disabled = true
+    downloadScoreBtn.disabled = true
 
-    const result = validate(score)
-    const notes = getAllNotes(score).length
-    const measures = getMeasureCount(score)
-    const parts = getPartCount(score)
-    const hasErrors = result.errors.length > 0
-    // 没有任何音符的“乐谱”多半是把普通文本当成了 ABC，导出只会得到空 MIDI
-    const isEmpty = notes === 0
-    exportBlocked = hasErrors || isEmpty
-
-    infoTitle.textContent = safeTitle(score)
-    infoParts.textContent = `${parts} 个`
-    infoMeasures.textContent = `${measures} 小节`
-    infoNotes.textContent = `${notes} 个`
-    infoDuration.textContent = '计算中…'
+    refreshDerived()
     infoFormat.textContent = parsed.format
-
-    if (hasErrors) {
-      validationMsg.textContent = `校验发现 ${result.errors.length} 处错误，已停止导出：${result.errors[0].message}${result.errors.length > 1 ? ' …' : ''}`
-      validationMsg.className = 'validation err'
-      validationMsg.hidden = false
-    } else if (isEmpty) {
-      validationMsg.textContent = '乐谱中没有任何音符，已停止导出。请确认文件是有效的 MusicXML 或 ABC 乐谱。'
-      validationMsg.className = 'validation err'
-      validationMsg.hidden = false
-    } else if (result.warnings.length > 0) {
-      validationMsg.textContent = `可正常转换，但有 ${result.warnings.length} 条提示：${result.warnings[0].message}${result.warnings.length > 1 ? ' …' : ''}`
-      validationMsg.className = 'validation warn'
-      validationMsg.hidden = false
-    } else {
-      validationMsg.textContent = '乐谱结构校验通过。'
-      validationMsg.className = 'validation ok'
-      validationMsg.hidden = false
-    }
-
-    const exported = exportMidiWithTimingMap(score, { defaultTempo: 120 })
-    midiBytes = exported.midi
-    sidecar = exported.sidecar
-    durationSec = sidecar.durationSec
-
-    midi = new Midi(midiBytes)
-    // @tonejs/midi parses seconds using its own tempo map; keep our sidecar as
-    // the authoritative duration so the UI matches the exported file.
-    durationSec = Math.max(durationSec, midi.duration)
-
-    infoDuration.textContent = fmtTime(durationSec)
-    timeTotal.textContent = fmtTime(durationSec)
-    exportMeta.textContent = exportBlocked
-      ? `${safeTitle(score)} · ${hasErrors ? '校验未通过，已停止导出' : '没有可导出的音符'}`
-      : `${safeTitle(score)} · ${(midiBytes.byteLength / 1024).toFixed(1)} KB · ${midi.tracks.length} 条音轨`
-
-    downloadBtn.disabled = exportBlocked
     infoCard.hidden = false
     playerCard.hidden = false
-
-    buildSchedule()
-    drawRoll()
+    editorCard.hidden = false
+    populateParts(score)
   } catch (err) {
     score = null
     midiBytes = null
@@ -196,8 +583,11 @@ async function loadFile(file: File) {
     midi = null
     exportBlocked = true
     downloadBtn.disabled = true
+    downloadScoreBtn.disabled = true
+    saveBtn.disabled = true
     infoCard.hidden = true
     playerCard.hidden = true
+    editorCard.hidden = true
     showError(`解析失败：${err instanceof Error ? err.message : String(err)}。请确认文件是有效的 MusicXML 或 ABC 乐谱。`)
   }
 }
@@ -503,18 +893,60 @@ volumeEl.addEventListener('input', () => {
 
 downloadBtn.addEventListener('click', () => {
   if (!midiBytes || exportBlocked) return
-  const blob = new Blob([midiBytes as BlobPart], { type: 'audio/midi' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  const base = sourceName.replace(/\.[^.]+$/, '')
-  a.href = url
-  a.download = `${base || safeTitle(score!) || 'score'}.mid`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  triggerDownload(midiBytes as BlobPart, 'audio/midi', `${baseSourceName()}.mid`)
+})
+
+// 新增的"下载乐谱文件"按钮：与原 MIDI 按钮走完全相同的下载路径
+downloadScoreBtn.addEventListener('click', () => downloadScore('source'))
+
+// ---- Editor events ----
+editPart.addEventListener('change', () => { if (score) populateMeasures(score) })
+editMeasure.addEventListener('change', () => { if (score) populateNotes(score) })
+editNote.addEventListener('change', () => { if (score) syncTargetFields(score) })
+for (const input of [editVoice, editStaff, editPosition]) {
+  input.addEventListener('change', () => {
+    if (!score) return
+    const ctx = selectedContext(score)
+    if (ctx) refreshOpAvailability(ctx)
+  })
+}
+for (const input of [editStep, editAlter, editOctave]) {
+  input.addEventListener('input', updatePitchPreview)
+}
+
+// 操作按钮统一委托
+editGroups.addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.op-run')
+  if (!btn || btn.disabled) return
+  const row = btn.closest<HTMLElement>('.op-row')
+  if (!row) return
+  applyEdit(btn.dataset.run!, readOpValues(row))
+})
+
+saveBtn.addEventListener('click', () => {
+  if (!score || !dirty) return
+  downloadScore(saveFormat.value)
+  dirty = false
+  undoStack = []
+  editDirty.textContent = '已导出（本页副本）'
+  editDirty.className = 'edit-dirty'
+  saveBtn.disabled = true
+  setEditStatus('已导出修改后的乐谱文件。原文件保持不变，请用下载的文件替换它以完成"写回"。', 'ok')
+})
+
+// 暴露撤销入口（Ctrl/Cmd+Z），避免误操作后无法恢复
+window.addEventListener('keydown', (e) => {
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
+  const target = e.target as HTMLElement
+  if (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA') return
+  if (undoStack.length === 0) return
+  e.preventDefault()
+  undoEdit()
 })
 
 window.addEventListener('resize', () => {
   if (midi) drawRoll()
 })
+
+renderEditorGroups()
+updatePitchPreview()

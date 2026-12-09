@@ -56,9 +56,53 @@
           <p class="validation" id="validationMsg" hidden></p>
         </section>
 
+        <section class="card editor-card" id="editorCard" hidden>
+          <div class="card-head">
+            <h2>3. 编辑曲谱</h2>
+            <span class="hint">先选目标，再展开下方的分类执行操作；修改会同步到试听与导出</span>
+          </div>
+          <div class="target-bar">
+            <label class="field"><span>声部</span><select id="editPart"></select></label>
+            <label class="field"><span>小节</span><select id="editMeasure"></select></label>
+            <label class="field"><span>音符</span><select id="editNote"></select></label>
+            <label class="field"><span>声部号</span><input id="editVoice" type="text" value="1" size="3" /></label>
+            <label class="field"><span>谱表</span><input id="editStaff" type="number" value="1" min="1" max="8" /></label>
+            <label class="field"><span>位置</span><input id="editPosition" type="number" value="0" min="0" /></label>
+          </div>
+          <div class="pitch-bar">
+            <span class="pitch-label">音高（用于插入/改音高）</span>
+            <select id="editStep" aria-label="音级">
+              <option>C</option><option>D</option><option>E</option><option>F</option>
+              <option>G</option><option>A</option><option>B</option>
+            </select>
+            <select id="editAlter" aria-label="升降号">
+              <option value="-2">♭♭</option><option value="-1">♭</option>
+              <option value="0" selected>♮</option>
+              <option value="1">♯</option><option value="2">♯♯</option>
+            </select>
+            <input id="editOctave" type="number" value="4" min="0" max="9" aria-label="八度" />
+            <span class="pitch-preview" id="editPitchPreview">C4</span>
+          </div>
+          <div class="edit-status" id="editStatus" hidden></div>
+          <div class="edit-groups" id="editGroups"></div>
+          <div class="editor-actions">
+            <label class="field">
+              <span>保存格式</span>
+              <select id="saveFormat">
+                <option value="source">保持原格式</option>
+                <option value="xml">MusicXML (.xml)</option>
+                <option value="mxl">压缩 MusicXML (.mxl)</option>
+                <option value="abc">ABC (.abc)</option>
+              </select>
+            </label>
+            <span class="edit-dirty" id="editDirty">尚未修改</span>
+            <button class="primary-btn save-btn" id="saveBtn" type="button" disabled>保存修改 · 导出新乐谱</button>
+          </div>
+        </section>
+
         <section class="card player-card" id="playerCard" hidden>
           <div class="card-head">
-            <h2>3. 试听与导出</h2>
+            <h2>4. 试听与导出</h2>
             <span class="hint">听到的就是导出的 MIDI 本身</span>
           </div>
           <div class="roll-wrap">
@@ -107,7 +151,10 @@
           </div>
           <div class="export-row">
             <div class="export-meta" id="exportMeta">尚未生成 MIDI</div>
-            <button class="primary-btn" id="downloadBtn" type="button" disabled>下载 MIDI 文件</button>
+            <div class="export-buttons">
+              <button class="primary-btn" id="downloadScoreBtn" type="button" disabled>下载乐谱文件</button>
+              <button class="primary-btn" id="downloadBtn" type="button" disabled>下载 MIDI 文件</button>
+            </div>
           </div>
         </section>
       </main>
