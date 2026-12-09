@@ -1,0 +1,17 @@
+name: game_audio
+description: Cross-platform playback of game music and sound effects.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.13.4
+  flutter: '>=3.47.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  game_asset:
+    path: ../GameAsset
+  flutter_soloud: ^5.5.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -1,0 +1,7 @@
+.codex/
+.playwright-cli/
+work-log/
+Tools/Agent/
+/project/
+__pycache__/
+*.py[cod]

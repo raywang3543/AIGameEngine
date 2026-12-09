@@ -1,0 +1,78 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { guides as posts, sections } from '../../lib/guides.js';
+
+const postNumber = new Map(posts.map((post, index) => [post.path, index + 1]));
+const guideId = (post) => `guide-${post.path.split('/').filter(Boolean).at(-1)}`;
+---
+
+<ArticleLayout
+    title="Learn Behavior Trees - Guides for Game AI and Robotics"
+    description="Practical guides to behavior trees: core concepts, node types, blackboards, debugging, writing your own runtime, and how to use behavior trees in Unity, Unreal Engine, Python, and robotics."
+    variant="guide-index"
+>
+    <header class="learn-hero">
+        <p class="eyebrow">Guide library <span aria-hidden="true">/</span> {posts.length} guides</p>
+        <h1>Learn behavior trees.<br /><span>Build smarter agents.</span></h1>
+        <p class="learn-intro">
+            A practical path from your first sequence node to production-ready game AI and
+            robotics. Every example opens in our <a href="/">free online editor</a>, so you can
+            learn by changing real trees.
+        </p>
+        <a class="start-guide" href={posts[0].url}>
+            <span>Start with the introduction</span>
+            <span aria-hidden="true">→</span>
+        </a>
+    </header>
+
+    <div class="guide-library">
+        <aside class="guide-nav" aria-label="Guides in this collection">
+            <div class="guide-nav-inner">
+                <p class="guide-nav-label">In this collection</p>
+                <ol>
+                    {
+                        posts.map((post, index) => (
+                            <li>
+                                <a href={`#${guideId(post)}`}>
+                                    <span>{String(index + 1).padStart(2, '0')}</span>
+                                    {post.frontmatter.title}
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ol>
+            </div>
+        </aside>
+
+        <div class="guide-sections">
+            {
+                sections.map((section) => (
+                    <section class="guide-section">
+                        <div class="section-heading">
+                            <h2>{section.title}</h2>
+                            <p>{section.description}</p>
+                        </div>
+                        <ol class="guide-cards">
+                            {section.guides.map((post) => (
+                                <li id={guideId(post)}>
+                                    <a href={post.path}>
+                                        <span class="guide-number">
+                                            {String(postNumber.get(post.path)).padStart(2, '0')}
+                                        </span>
+                                        <span class="guide-copy">
+                                            <span class="guide-title">{post.frontmatter.title}</span>
+                                            <span class="guide-description">
+                                                {post.frontmatter.description}
+                                            </span>
+                                        </span>
+                                        <span class="guide-arrow" aria-hidden="true">↗</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                ))
+            }
+        </div>
+    </div>
+</ArticleLayout>

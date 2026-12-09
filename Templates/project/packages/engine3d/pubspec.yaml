@@ -1,0 +1,20 @@
+name: kinetic_engine_3d
+description: Flutter Scene host for 3D games.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.4
+  flutter: '>=3.47.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_scene: 0.24.3
+  flutter_scene_fmod: 0.1.3
+  flutter_scene_rapier: 0.5.2
+  flutter_scene_soloud: 0.2.0
+  scene: 0.4.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

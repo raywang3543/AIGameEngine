@@ -1,0 +1,6 @@
+{
+  "name": "plinkfx-workbench",
+  "productName": "PlinkFX",
+  "private": true,
+  "main": "main.cjs"
+}

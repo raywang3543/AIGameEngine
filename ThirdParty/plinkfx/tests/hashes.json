@@ -1,0 +1,1646 @@
+{
+ "click": [
+  "3cc47485e986028d",
+  "8f75fe1e836e26f6",
+  "f13b130047118e83",
+  "336a6dc8d8227e03"
+ ],
+ "click-soft": [
+  "40d0ad5f6cb568bc",
+  "2cbae714f81bd4a3",
+  "80a4b10b1cd0436d",
+  "ff4d0fc0932a1e20"
+ ],
+ "click-hard": [
+  "8438a143ee914fbb",
+  "4d687cf928fb1495",
+  "92ba9bcebd2f78f7",
+  "d37d484184c69761"
+ ],
+ "tap": [
+  "2833ba7927ea4d91",
+  "bbbbc84c7a1f9fa6",
+  "618d953945b43752",
+  "3886bc97b0612c9d"
+ ],
+ "hover": [
+  "6865ad9bc22e942a",
+  "b878e3ada0db72ac",
+  "882c911db7562f45",
+  "e0ff43281a89ba60"
+ ],
+ "toggle-on": [
+  "9b34350d0e9bbf4b",
+  "53847178e9cf1b23",
+  "32ca53c55f435c6f",
+  "77666a1a18b8023c"
+ ],
+ "toggle-off": [
+  "cde61de9a5739fb2",
+  "43a7b5d35988e873",
+  "b96cad4ee6eb08dc",
+  "477653df98ef9656"
+ ],
+ "confirm": [
+  "7354063375b511a8",
+  "a1ebac4be13ad191",
+  "a34d5e7d1de9ed39",
+  "b5bbd4d06623b6fa"
+ ],
+ "cancel": [
+  "f65f87d40c82c7d2",
+  "2f00ed7b2a08e80d",
+  "912bbfbd322a28d0",
+  "e7239a05c421cd78"
+ ],
+ "error": [
+  "62ef5c855d9da4ab",
+  "8b0600c7fffdc478",
+  "64ec5b942c22a2f2",
+  "3f0f971b92ecb0bf"
+ ],
+ "deny": [
+  "de2acd9b13b41d2a",
+  "70a95ad52cf855fa",
+  "3dbc033646c934ca",
+  "1d0ce53ecf440dba"
+ ],
+ "notify": [
+  "f3375656f2827564",
+  "cc151d5c5aefd224",
+  "8029bb9afc21faf4",
+  "a5fae4cd8c32f3da"
+ ],
+ "pop": [
+  "f92066c30d8e3816",
+  "191da2be0cd92f3a",
+  "158f29f652ae974e",
+  "49f5efdd901d218c"
+ ],
+ "pop-down": [
+  "462b12b37e25dca4",
+  "836ef6cd61722e59",
+  "8eb4485b8603138d",
+  "0e1909fe897fd8e1"
+ ],
+ "swipe": [
+  "19d3c9238301a70e",
+  "1f5f1ea01b321356",
+  "c5e634b88aa9cc01",
+  "676c7595bbeb2b2e"
+ ],
+ "type": [
+  "85eeb4278b3c18b3",
+  "9a5ef4c83248ffe9",
+  "e190d5fd575cc449",
+  "d8175c7bfff76a93"
+ ],
+ "tick": [
+  "50ed8ba4acdf1eb5",
+  "d914746f7be43719",
+  "851c7fcdc450f727",
+  "3fdbea71c779b858"
+ ],
+ "menu-open": [
+  "f6a76966cbc537a0",
+  "ff560ca729ea0053",
+  "f7a0764cd1ccb82c",
+  "d25b5df33751d8c5"
+ ],
+ "menu-close": [
+  "9cdd5162a5d6fe1f",
+  "77585458f68c7c33",
+  "e4c8a5842dda6c46",
+  "7fa82ca88717761b"
+ ],
+ "select": [
+  "23b036fe88fd8f60",
+  "d506796fdac41e11",
+  "785f4545e86b429a",
+  "7f29d078ed6f6493"
+ ],
+ "select-soft": [
+  "1db27d8924720e9b",
+  "70bea079c0a0cb53",
+  "2a452d1a1c874877",
+  "fda7da830fdcd6f7"
+ ],
+ "message": [
+  "d4ff6ebb404188e3",
+  "890765b959782fd2",
+  "1422508eeb1efb0a",
+  "86e8cbe65115ba9c"
+ ],
+ "plink": [
+  "db71636a64087d9c",
+  "973b987642f6b7d3",
+  "6fa16df52b6cb9d2",
+  "45fc83d8b4e173be"
+ ],
+ "drag-start": [
+  "f943b3b245167d0b",
+  "53dbb988edd80eaa",
+  "e8992a387d619ac1",
+  "5ab2c377b459742a"
+ ],
+ "drop": [
+  "f8b756092b9d8c5a",
+  "9d8e4c6b1fc31c92",
+  "203eed3b2ee91436",
+  "fe960b2df6e83379"
+ ],
+ "success": [
+  "05c716a07145e791",
+  "7c987af873c74675",
+  "5fd964d3edfb4fa2",
+  "9f2e3916e2d434a0"
+ ],
+ "maximize": [
+  "dee79ed90421a129",
+  "ec05ca28ce3ef9a4",
+  "7f51f0f5a3e36a19",
+  "9fd2af584ef26e64"
+ ],
+ "minimize": [
+  "3d9f8724e7c0b8d0",
+  "b70a645a78838ee4",
+  "eb8fb77ed2bc964c",
+  "31e60b70d7174370"
+ ],
+ "question": [
+  "c87a960c03226b36",
+  "b0e68bb08f84ecdd",
+  "926989a8937eeb9a",
+  "6d5e97ab964c7d58"
+ ],
+ "message-send": [
+  "245edd7f0c6e75b8",
+  "8ef80144af58fd47",
+  "7beb33a9e98e60b4",
+  "73f70832089e0533"
+ ],
+ "trash": [
+  "723d34b3cd523dfc",
+  "796fdfe14624578e",
+  "141452eb51139b49",
+  "e3d334fdbc5ce358"
+ ],
+ "page-turn": [
+  "d818f3e173ac43d4",
+  "4a845ceb6934f74d",
+  "45acbbf65df8c7df",
+  "40191d8ff099ec7e"
+ ],
+ "coin": [
+  "588dd1fd6ec158fc",
+  "a6ecb184a46755f5",
+  "336ce22c41150494",
+  "ba1653eaa56bd1de"
+ ],
+ "coin-soft": [
+  "c238f95ff8cec649",
+  "dc14da1c055dcbc4",
+  "a95fb70d1dd7c897",
+  "aeb821360b44af59"
+ ],
+ "coin-double": [
+  "9c2b2d4cfd4c03fc",
+  "a91828a21b7c0116",
+  "1f9ab670ada9b854",
+  "0a56c9a6c43b7803"
+ ],
+ "coin-bag": [
+  "0a205ebb8955ae82",
+  "64a6c9fb09354a4c",
+  "adec5175ce8e101a",
+  "6d95cfb4d6c2f55f"
+ ],
+ "gem": [
+  "2652a5bd1f44621a",
+  "4961b605fbb09963",
+  "556c755b1908a758",
+  "bc265c31ced5d257"
+ ],
+ "pickup": [
+  "4a50b7543e6a80c7",
+  "460189cb8bb43c3d",
+  "f47f1c4681ac069f",
+  "e9d1096037568e12"
+ ],
+ "pickup-soft": [
+  "85930ab9422d47b8",
+  "82347577151da87f",
+  "1eee2f0c62fea984",
+  "607832b150ba4942"
+ ],
+ "pickup-item": [
+  "fbd60cbf67303db6",
+  "3297f7d4cce1c9fb",
+  "7f98e50eee3b2010",
+  "e909bbf326659d09"
+ ],
+ "key": [
+  "e19d6b1ec8de9eac",
+  "5edc1b66a9905778",
+  "ca08229973460211",
+  "7d045920733ab23d"
+ ],
+ "heart": [
+  "bef5c3835924e18f",
+  "bf9696ff419db71e",
+  "1701ea42871043d8",
+  "a964cab933d263e9"
+ ],
+ "ammo": [
+  "11d2d7dede2558b2",
+  "df54535332a3f6f8",
+  "5c2323947b15fc05",
+  "ea55edc1b2c69efe"
+ ],
+ "ka-ching": [
+  "4fd4a67d1b0367e9",
+  "fcfda7137afffb12",
+  "6e339578a65bddc8",
+  "ae4e0f9b3958b829"
+ ],
+ "xp-orb": [
+  "a8c1b149f650d851",
+  "51888d6c3cb828ea",
+  "7867ab672d3e8710",
+  "82c3046e4026705d"
+ ],
+ "star": [
+  "ecad22c73a2edd2e",
+  "0fdae39bf683b5b1",
+  "de8cc23b22d22575",
+  "debd620d9cfaf5c7"
+ ],
+ "ring": [
+  "5633973fd0f70445",
+  "5b42406a6ccb20d2",
+  "a5a6f64ff60b2ce6",
+  "2bc3de1c4141a798"
+ ],
+ "potion-drink": [
+  "296de8260b0b6242",
+  "2f0a43c606e386b1",
+  "5f20d3f9f58b2f1a",
+  "fc555821b8642eab"
+ ],
+ "eat": [
+  "b4c62feef30daf1f",
+  "7f6d4a969fe839da",
+  "9c324c7005eb2226",
+  "6e2ee4eaa4225bca"
+ ],
+ "loot-rare": [
+  "9cbe251f10611bf9",
+  "50ae37e378d40844",
+  "252c2fdde141280b",
+  "d6954eeb17534d6e"
+ ],
+ "equip": [
+  "f4cadfd9dfd789fc",
+  "01c2a50aae44fef4",
+  "d5250854ebb4bafe",
+  "53c302b28f7e26e4"
+ ],
+ "jump": [
+  "e018f3d9b39c9356",
+  "daced76f791ef705",
+  "9b5df59b57e68f72",
+  "bcd0edfc96595313"
+ ],
+ "jump-soft": [
+  "b315983191c2ed22",
+  "a12258ad9e1c0fd5",
+  "82b583376e594032",
+  "2d80acc38d6476d3"
+ ],
+ "jump-high": [
+  "6b896c4663a0813d",
+  "7d817f1144db49f4",
+  "735792a486bee28f",
+  "aaf63e052f06e037"
+ ],
+ "jump-double": [
+  "c1fa7d8ef32fff6f",
+  "b0efff3e8ea2abe0",
+  "2dc8d8e807c00972",
+  "d0a9c2b10610d447"
+ ],
+ "jump-cartoon": [
+  "4f668dcfc6666c0d",
+  "e74b331bdc9517c7",
+  "19a8b6287b46b8f3",
+  "17b05f2adf768b5e"
+ ],
+ "hop": [
+  "69bb2680e400bdb4",
+  "5c07dad4dc2b922f",
+  "fa6cf4283d4f5b1e",
+  "92ca4707d4d0ed30"
+ ],
+ "land": [
+  "a245bd8639bec651",
+  "d9c375b5823988e5",
+  "1b935327b1bf81dd",
+  "d43cf0144b0bc14f"
+ ],
+ "land-heavy": [
+  "d762400312553802",
+  "f5113ee31cc0134a",
+  "24a4394d91ace247",
+  "77ea3fa3fd261c4d"
+ ],
+ "spring": [
+  "563fdbe857b45c1e",
+  "54426501ff345927",
+  "e6b8e0bd47a91bca",
+  "548b84bbf7f7619e"
+ ],
+ "wall-jump": [
+  "4a045b7cf15dec7f",
+  "82a1bc11997ff75a",
+  "f9a6330daa63846a",
+  "a4c7a62868bc6abe"
+ ],
+ "slide": [
+  "a1acf02213fde37d",
+  "728fce5e39eb6505",
+  "604460ea7b3f7a9f",
+  "0551ec895fae317a"
+ ],
+ "fall-whistle": [
+  "6a2e7236093a3a73",
+  "d832af237a64edcd",
+  "1d50f819483275f5",
+  "feb36ba09045af5f"
+ ],
+ "hit": [
+  "2ac89f625767c165",
+  "14ed103aa28d867d",
+  "6d416bcdff71cd85",
+  "fbaa2a3fc4426349"
+ ],
+ "hit-light": [
+  "87e0e87f3889052c",
+  "653a878e9898d24f",
+  "32e16d82205b6920",
+  "16fe0f5fc077753b"
+ ],
+ "hit-heavy": [
+  "c43d196e8b095b89",
+  "fb8ec0991c04900f",
+  "1aace6a7ac66a717",
+  "ebcea37e42d54daa"
+ ],
+ "punch": [
+  "39abaa0550222bcb",
+  "7a2a65c7a5943ef3",
+  "0d69fb32c553dcdc",
+  "bb0041f10fea17d9"
+ ],
+ "slap": [
+  "c33733be530d6e40",
+  "face5baf95d6ce6f",
+  "d6d75afa46a91ba1",
+  "9a0631477d5a1031"
+ ],
+ "hurt": [
+  "ccc670c912db9aee",
+  "9a977a6515c9492a",
+  "050ee66c7929776b",
+  "0351f86470997681"
+ ],
+ "enemy-hit": [
+  "9035e55e33138af1",
+  "d16d9cb337043ee9",
+  "a12f858163ec6972",
+  "6f7ca5985ba726df"
+ ],
+ "enemy-die": [
+  "a2c5f07d68aad75b",
+  "bb6bb9adcac064d3",
+  "c4958a09a0fd66aa",
+  "195512c99b8db626"
+ ],
+ "sword-hit": [
+  "c704a320320e4f7e",
+  "4d7c24c857bac9bc",
+  "6e56cb860953a5cf",
+  "09a5d4aad08b9d00"
+ ],
+ "block": [
+  "2df7e4546ae9140e",
+  "f84448d4a8ad60fe",
+  "85459b291b569832",
+  "bf1a322def789f9c"
+ ],
+ "crit": [
+  "e79251c1ad0ae3df",
+  "6d4942993c5b38f7",
+  "21f60274805c01eb",
+  "7bcab27b003c7dfa"
+ ],
+ "squish": [
+  "77d527f47a8d785d",
+  "6934e25c499160f4",
+  "8a32ef70edb7e559",
+  "91ce459245528ebf"
+ ],
+ "bonk": [
+  "8afffea9655444be",
+  "cad6a83cca95d792",
+  "ed3d584f62119897",
+  "794f7dce1c7ea263"
+ ],
+ "stomp": [
+  "cab4c23642cc6a0a",
+  "1a8561c0134bed08",
+  "889ec05252168207",
+  "ff4eb411676f437e"
+ ],
+ "arrow-hit": [
+  "5a2eb23c7a6af8c3",
+  "bc89096bcb47d553",
+  "292acf537e67b9d1",
+  "43024c47a3f45ed8"
+ ],
+ "kick": [
+  "0c4a9afb2ff99f06",
+  "4f76c27c3ac13516",
+  "81b07a2062bbe9d8",
+  "c456a63d3bcb3339"
+ ],
+ "stab": [
+  "a403feb914a0c1d9",
+  "001244d2022bb5a0",
+  "2b8b5797fad4253b",
+  "654559393f7ba89d"
+ ],
+ "sword-clash": [
+  "b4e2903b7b9a2534",
+  "065dd046b7b9a772",
+  "fe873815ac9f2f19",
+  "20ac1a3edd85d503"
+ ],
+ "sword-draw": [
+  "ce76abee78e8cc74",
+  "0b6ea5989a980d1e",
+  "3c4854157d82f35a",
+  "fd5dd85e799b62a4"
+ ],
+ "body-fall": [
+  "3d654cf7ea218c45",
+  "d41644fef73aee8f",
+  "311c0921c889f060",
+  "c960d5ae98457308"
+ ],
+ "explosion": [
+  "e7463db002e84fe1",
+  "e76ceaab3cb9b304",
+  "640d8cd88525480c",
+  "79a8ce8e1a31f830"
+ ],
+ "explosion-small": [
+  "649be0e370258a2f",
+  "c21fde9ab8af0ca8",
+  "cb4ae8927df98b03",
+  "395c576d65e3262f"
+ ],
+ "explosion-big": [
+  "8c8cb6866e666fa4",
+  "57a7b391567e5cfa",
+  "e7b203856375e3a0",
+  "2f7ced73c801ecb3"
+ ],
+ "explosion-retro": [
+  "3d35aa72c8ebc077",
+  "1301fb0bb4348727",
+  "d707421b10117b12",
+  "4ba31a737c2257a2"
+ ],
+ "explosion-distant": [
+  "3aa5e96804c8a681",
+  "ed799fdadc33b6a0",
+  "15d5524f91e844a6",
+  "658b62e622b5d0a6"
+ ],
+ "firework": [
+  "87efa0ae76ad6a23",
+  "edbdbb27430a557e",
+  "4b2aa4cb3dc4da5e",
+  "03624207a42f9369"
+ ],
+ "implosion": [
+  "b3d55c849736b5c6",
+  "1e60147d187f4583",
+  "d93f48cf7b6d611a",
+  "d0f38094cd44b8d7"
+ ],
+ "debris": [
+  "1d6ba43fa6c22277",
+  "1a15103bb884a28a",
+  "fbfe18cb1f6d3aa7",
+  "6e3d43389349f09b"
+ ],
+ "shockwave": [
+  "2b8786a72c79d9c2",
+  "d3beac741a72300f",
+  "999e02326e6922a0",
+  "d276a3ac40f911dd"
+ ],
+ "bomb-fuse": [
+  "6c8c325e958fb24d",
+  "9cb0e65513d1ee36",
+  "cc1c3419c3c4fdae",
+  "66ca8d9b8f1752ce"
+ ],
+ "powerup": [
+  "24aa44b9fa9a0847",
+  "f81f998a53b8eb81",
+  "fcd0aad21f041211",
+  "64f69913534771ba"
+ ],
+ "powerup-retro": [
+  "814798e744d3ab42",
+  "cbf5f5d12b8f8180",
+  "557a4e2e071c1877",
+  "07a4c15ec5ab9d93"
+ ],
+ "level-up": [
+  "8a2bdc141b8ee036",
+  "ed0d69b3cb7d4384",
+  "6c89ea3202e2b9bd",
+  "ee13e04d543a1b3d"
+ ],
+ "extra-life": [
+  "6da5854a7db3bf31",
+  "71ad8135a425a41e",
+  "56653b0ca8496149",
+  "62f222b5fd33cfee"
+ ],
+ "shield-on": [
+  "3370c78ef87c03e2",
+  "74ac2009b3cfa641",
+  "c2e9ed9858d57ad4",
+  "f196d706da3d2262"
+ ],
+ "shield-off": [
+  "d93f4f7ed6885d1e",
+  "07782977c1c3c050",
+  "67b4d5de739b68d0",
+  "aa3ba591a956bd2c"
+ ],
+ "speed-up": [
+  "ba3be7292bea5431",
+  "dade7fb7228bcef9",
+  "ba9766cc076e9478",
+  "17957470207dd00d"
+ ],
+ "heal": [
+  "15f7178d36f1633c",
+  "dfe00e3895c39d8a",
+  "2d140a1e8cd24db8",
+  "88ef0a16222cc2da"
+ ],
+ "charge-up": [
+  "1d882f2e3d112ce2",
+  "4d39ad8278cae0f1",
+  "77e018b7e704a594",
+  "591bbd59a0fdfaeb"
+ ],
+ "power-down": [
+  "6e4da75213ba8dfe",
+  "99d97b5799f1f5a6",
+  "c221f5d8da4db400",
+  "47cd2386691bc513"
+ ],
+ "unlock": [
+  "fb9aa8e72f86c865",
+  "0e5053b84cde6b74",
+  "1a3d7f134010f72b",
+  "f7b9e22ced2239e8"
+ ],
+ "invincible": [
+  "da8285729c7cc656",
+  "31cb42c1ef944bf0",
+  "657f3a36c208e7f6",
+  "c941104296025219"
+ ],
+ "laser": [
+  "cc62ab864a257d25",
+  "722c74c866746081",
+  "5da07de71893c4ff",
+  "2a65287b0681d85c"
+ ],
+ "laser-soft": [
+  "0d92a089ad109d5d",
+  "535b61c7f8cc6e3e",
+  "afcb8a3a41f111a0",
+  "797af63600894a12"
+ ],
+ "laser-heavy": [
+  "7ebc54f9986bd5d2",
+  "d5808d8972c6b9fb",
+  "ec03fb15e98a0697",
+  "6026df63121a0c16"
+ ],
+ "blaster": [
+  "2dc7d581d2970cfd",
+  "57e3aecb5712fe6b",
+  "e2fc76ef71c0c18c",
+  "e4235ecaed195383"
+ ],
+ "zap": [
+  "97f53e21e320bbb3",
+  "ee2383076bed5bdc",
+  "d20057b065c0feeb",
+  "6ce2dc8bacecbc14"
+ ],
+ "pew": [
+  "8b2d26f52ed328de",
+  "e76508f95fb6741d",
+  "e7461adf36303270",
+  "5b7718fe4f7546ff"
+ ],
+ "gunshot": [
+  "33bde00348f185db",
+  "498b8aeb7e07bc16",
+  "732d148657a0db2d",
+  "afe1f294ec26d911"
+ ],
+ "shotgun": [
+  "d5dddea0ceac084a",
+  "94a6919abde57fa3",
+  "71c4a65646f1c285",
+  "fcb000adf8bdccea"
+ ],
+ "shoot-retro": [
+  "5431935b29eb620c",
+  "a5acd2ca2bbf3012",
+  "37dda36a1f9b1cda",
+  "6de105c0b0c14929"
+ ],
+ "railgun": [
+  "4021541bdd2f1172",
+  "c78e333f4b1a0f08",
+  "264044998df2a93b",
+  "1b9bd31dd6962c4a"
+ ],
+ "ray": [
+  "2bc7f907c93b45db",
+  "fcb20843ca96bd5d",
+  "7fdf0c9acb8dcc10",
+  "2d73c1b90042e0a6"
+ ],
+ "plasma": [
+  "948ca12eb31f6cfb",
+  "04e691fcfd5e9488",
+  "46902c0fd87e2dfd",
+  "9a2f6b5895ee528e"
+ ],
+ "missile": [
+  "b67ef278bc12b026",
+  "560956be11d8dd47",
+  "9d1d31ce6c33f0b5",
+  "c1ea6b9ec8a47c0b"
+ ],
+ "ricochet": [
+  "1cc6a2f49b7aae95",
+  "c6accd64ed857c46",
+  "ad5b8bc5ae6d0ca0",
+  "66908f621d8931da"
+ ],
+ "dry-fire": [
+  "f7eff8d4d8a2c533",
+  "5124932a4e48caff",
+  "53d6c19611942384",
+  "852b0f35d1bc2c67"
+ ],
+ "reload": [
+  "17a107acf9ca9d63",
+  "2ff2f652ecd2a1bf",
+  "f826da6ec13542a1",
+  "52564d992b4da19f"
+ ],
+ "bow-twang": [
+  "ea0e4aed8552f4a2",
+  "62f9f29c6debc542",
+  "8ee1935b6a2cbad1",
+  "6671497dabd8cf61"
+ ],
+ "machine-gun": [
+  "2c9b3f77163dc3e2",
+  "68eb4682d3de245f",
+  "75e50b41d86cd410",
+  "c4ab01d631fe5592"
+ ],
+ "shell-casing": [
+  "1e434d6152cea9bb",
+  "9571f7312f2cab0a",
+  "997e05e5f16eee61",
+  "dead4a8cc010f354"
+ ],
+ "flamethrower": [
+  "2e69f58d22b8f3c0",
+  "853956f00f10d816",
+  "737379371e8324c7",
+  "a68822650ed08aac"
+ ],
+ "grenade-launch": [
+  "a208c9c47ece7064",
+  "1b367ec87255cbfb",
+  "f3ddaf9b8dba1149",
+  "be38dceaab182667"
+ ],
+ "step-grass": [
+  "f470e6e712a5eeaa",
+  "49d9abb555519e2e",
+  "09fa828a5eef06a1",
+  "f705c6badf9fa516"
+ ],
+ "step-stone": [
+  "3ef653dd25875a21",
+  "a799fdd50da7dd3e",
+  "ab6705da302a63b9",
+  "936bd19059d1a649"
+ ],
+ "step-wood": [
+  "173153b96dce3b1a",
+  "179b51b34364705c",
+  "09077cfa8bd393a1",
+  "44f98384aa218fe3"
+ ],
+ "step-metal": [
+  "37512be6ffe457c3",
+  "b38f567ccc115d18",
+  "33de47e16bef7fe7",
+  "962cf3adb902a9d8"
+ ],
+ "step-snow": [
+  "ff4e5ffb4a46dca3",
+  "cfd66a3763599f6a",
+  "c49d867fd6f57d76",
+  "d8e7742de661e6a6"
+ ],
+ "step-gravel": [
+  "59175c863d5c0945",
+  "653c8231a278bdcc",
+  "83431647866bf716",
+  "0cc6497e661eafb8"
+ ],
+ "step-water": [
+  "83f0310a7fde287c",
+  "4f1fd83015ac0b37",
+  "65d0f5fc5e49860a",
+  "58aa66764ce2b928"
+ ],
+ "step-sand": [
+  "cfad907520550ac2",
+  "c2b3f277c01ae5cc",
+  "a47ceb205328e084",
+  "18b0a7e2c18d1485"
+ ],
+ "step-retro": [
+  "87903d6d5474b900",
+  "ba85a22e93cb11b1",
+  "28bcdc2392738ff5",
+  "7546a44e6130d2fc"
+ ],
+ "step-heavy": [
+  "20c7fffb8319a760",
+  "fe5f3ca3b737fd95",
+  "0191814993862493",
+  "8c84031b520c2bd6"
+ ],
+ "step-carpet": [
+  "dc749434348eca5a",
+  "37b3480f1cd9aff1",
+  "9b9c1039b50e51e0",
+  "170245f52536b4de"
+ ],
+ "step-mud": [
+  "cbe8d73e3edea62d",
+  "857dc31740d2c120",
+  "420f253e8631cee2",
+  "a872e19931f91c96"
+ ],
+ "sparkle": [
+  "8a8f2d10a9563b5a",
+  "798f09096d51441a",
+  "36d151685dda0ff4",
+  "05cd0651d99980af"
+ ],
+ "spell-cast": [
+  "1edc0df7087e5bfa",
+  "c28daeabba192252",
+  "81957adecbff313a",
+  "3fd4aa59fd232256"
+ ],
+ "fireball": [
+  "b3eafc85687cbf10",
+  "44af332283aeef77",
+  "3a2fd9ee89881872",
+  "3da9dfd5d9f8682b"
+ ],
+ "ice": [
+  "3d15591202e244ab",
+  "b163f5a0dce0c32a",
+  "f12f23300f5e9f54",
+  "0ade2ade104f5419"
+ ],
+ "teleport": [
+  "3d08c8c09e6182cd",
+  "9d2223ff4ddcc61b",
+  "3b02ab46f83cad9f",
+  "8762ac8b84247b47"
+ ],
+ "portal": [
+  "85d35fe6bcf099d2",
+  "76463a7fbe12eae4",
+  "f66198c46e0b061b",
+  "53a5b55fa96c41e5"
+ ],
+ "lightning": [
+  "f6ee42121ce341c5",
+  "74b0b1dcc0ba646e",
+  "fab0cdd16e9edac8",
+  "7ef0f05b2626a09e"
+ ],
+ "curse": [
+  "6bbab14c6c50cabf",
+  "d9995a2c22112e13",
+  "a0c7c03e0ebef7d9",
+  "f7ea273dbc89351b"
+ ],
+ "enchant": [
+  "feff4f614b2fea1c",
+  "cceb149dff3e3c08",
+  "3bb9800b93ace5ed",
+  "bbb3e915c47e91ed"
+ ],
+ "dispel": [
+  "5c6f1bd820ab0b4e",
+  "9b5277d003d7a947",
+  "f1763a7159fde80a",
+  "e385a8346683b1c9"
+ ],
+ "summon": [
+  "337e44613352a913",
+  "3c1b8618ba450836",
+  "7485b249aac64244",
+  "562f55c2327d24f6"
+ ],
+ "magic-missile": [
+  "e576135b724e53b8",
+  "44cd57ebe7940b92",
+  "459d1c25e7b0dd09",
+  "00295d89a64bf565"
+ ],
+ "harp": [
+  "e0ed6e1e40da5f81",
+  "b27873882edeecbc",
+  "38195777f94398ca",
+  "1b914c2e7653f23d"
+ ],
+ "alarm": [
+  "63786a2a4e3d1f93",
+  "7ac0c23c15b293fd",
+  "8e02b6e623d8f6f3",
+  "2fc29a212fc2b5e1"
+ ],
+ "beep": [
+  "b502109405115df7",
+  "67d96c194057aff4",
+  "43bdc82efc74f438",
+  "d94299c2bb71a962"
+ ],
+ "warning": [
+  "db9ff0f3cf6e737e",
+  "c354393e0ef2356e",
+  "d2ab4dacd55bc722",
+  "5e72b257ac9f721b"
+ ],
+ "low-health": [
+  "bb2b765c12424133",
+  "ab5223e592049c53",
+  "2d94c047fb0834ba",
+  "f17e6bd3be779e1b"
+ ],
+ "heartbeat": [
+  "71260351c0f6b600",
+  "e64c05adc180509f",
+  "248998309c8646ca",
+  "54d1c4219b6fd87d"
+ ],
+ "countdown": [
+  "3d3e0cce6d46b4da",
+  "dc93ff8c6b13483d",
+  "0ffaa2267a6ffb11",
+  "53789bdf85d5a14e"
+ ],
+ "countdown-go": [
+  "c0c66f7e5f042e5e",
+  "0889b894901f288d",
+  "5a02303e771bc8aa",
+  "7a6f66a37cad2cf5"
+ ],
+ "siren": [
+  "36e77778c2733af5",
+  "913620b8c3d24cc5",
+  "96623ab28044e2bb",
+  "0f2349443d61b439"
+ ],
+ "radar-ping": [
+  "84b20bae4e87d680",
+  "098d26a7f80df385",
+  "a138545cb3195e74",
+  "edd1c5124ed3f93d"
+ ],
+ "quest-new": [
+  "4238d8cf277b8df7",
+  "5d3c8fefc3edafe3",
+  "83ef0cd49b44f12b",
+  "8ba93ad9ef12c298"
+ ],
+ "buzzer-wrong": [
+  "91143564d79d730c",
+  "30908d256dd1e352",
+  "8b37ceb18a7ba020",
+  "b8873b6e4260f889"
+ ],
+ "ding-correct": [
+  "0039686245b13e0f",
+  "5b8336ac5b1fc77e",
+  "24c28efe00a4e9d3",
+  "08be0916e5ba5623"
+ ],
+ "timer-done": [
+  "0d615947afbf224f",
+  "e9c70ae1841bd27c",
+  "27aa560b80c821c4",
+  "826fdaa5d41a3050"
+ ],
+ "victory": [
+  "3158f40dc2a86112",
+  "7aaad07ffc7610b1",
+  "1b289730c17c0b8b",
+  "4785ec99ad43639a"
+ ],
+ "level-complete": [
+  "bd1aea15c43cb9cc",
+  "220760507ea076c9",
+  "67553705362f449b",
+  "41493c3afe390194"
+ ],
+ "game-over": [
+  "dc03dd7929f515d6",
+  "bca91a3eb37e1535",
+  "bd50e4f1e9668371",
+  "c7bcca6ebba90e95"
+ ],
+ "lose": [
+  "cdfab5b49f1c6bc4",
+  "b7922aa35d847f22",
+  "966cd7616949c51a",
+  "4f6ccb330329a4b7"
+ ],
+ "secret-found": [
+  "701de4ef40bfe24e",
+  "439ac7c7566f7610",
+  "dc0fd77c9c1b95a3",
+  "f4bc2694905b7de9"
+ ],
+ "achievement": [
+  "b1ad5a01f6a866e0",
+  "6519cfaa9c2af3fd",
+  "24e331e63e87c69f",
+  "43410ce0b0b1e89b"
+ ],
+ "puzzle-solved": [
+  "f9b28954e176cfde",
+  "b29a58cdf382dd2a",
+  "a0e8bdd2939c2175",
+  "4296a90c2f9e6abc"
+ ],
+ "checkpoint": [
+  "dbb36b0da8c7165c",
+  "335589b2fd8bfc1e",
+  "d0b27c3783ee82df",
+  "7f9007ceaae3cd5b"
+ ],
+ "round-start": [
+  "f72538781b513996",
+  "88e6ed531abb082f",
+  "fa3e44138076eed2",
+  "b2532555ddae7102"
+ ],
+ "highscore": [
+  "ae63159a78897422",
+  "670023468a91477f",
+  "5983758a17576e97",
+  "0ca7850799afbc08"
+ ],
+ "boss-intro": [
+  "3c89184b96032132",
+  "e9f6a6d0db80e3cd",
+  "ae257a37fa8ea907",
+  "2700a42a4ea2c5d5"
+ ],
+ "door-open": [
+  "1d80b2712418102a",
+  "3f7712a52dfbe005",
+  "8dbd45fe12af5794",
+  "bbd36bada4aa8081"
+ ],
+ "door-close": [
+  "e6f2c9d0f20f0eff",
+  "7e37697952b81464",
+  "0abe057bea7eaa3b",
+  "535fc42a8a3acdd7"
+ ],
+ "door-heavy": [
+  "504d4522b97c25a8",
+  "5f7add46bffdf1a6",
+  "d4a99cfb04b9fcd1",
+  "e57c09637665da25"
+ ],
+ "lock-open": [
+  "b030f8bf675eb30e",
+  "4fc4ff4865b8d5df",
+  "34885f6c0c68a39a",
+  "9ad4d4391d357b65"
+ ],
+ "locked": [
+  "f2ea8882ebc57f8e",
+  "40d3518d1c0017b1",
+  "6cde20d7e0b29354",
+  "070e5724c149e98b"
+ ],
+ "chest-open": [
+  "12c0fadebb4e0042",
+  "9020a00d4c4e3382",
+  "b8b84c0ea962a998",
+  "f9bf349859892eb6"
+ ],
+ "lever": [
+  "7f296a8a062d6521",
+  "d855dc53dc532534",
+  "a56ab6c4b92f4f8a",
+  "d0f9a96831c79d45"
+ ],
+ "button": [
+  "53432b8537ca2de0",
+  "b2cc7e8aadd0ac4f",
+  "d149c58158a30caf",
+  "def75037a93a982f"
+ ],
+ "ratchet": [
+  "2020cbb3257d3a7b",
+  "a415b63d12ed0273",
+  "6339fe5e22baf5e8",
+  "f93481faffbcc54e"
+ ],
+ "machine": [
+  "3fc5e76b797695a6",
+  "f3b43d0b850d2c53",
+  "beecd06748aee26a",
+  "28a5eaaee6b821b0"
+ ],
+ "engine-idle": [
+  "e0e7f2e0a525fbba",
+  "3a676f570b33e550",
+  "67b9707a444071dd",
+  "2428758a25e7aa00"
+ ],
+ "force-field": [
+  "b2344f951e055b8d",
+  "37354685f00fbfdd",
+  "94f33d7db05af231",
+  "80732eea76dd80e9"
+ ],
+ "whoosh": [
+  "13a52f8884c7fc69",
+  "984127141e51d712",
+  "b847a1a55d920358",
+  "4a7323284bf27d19"
+ ],
+ "swing": [
+  "6a0a2c3ae8c0394b",
+  "b9b633e845a56d89",
+  "8c423bf4eeed1789",
+  "3c0619dd414ee2ac"
+ ],
+ "dash": [
+  "6052a1e91679aace",
+  "ed1a68d9efba1adc",
+  "7be89916d06d62db",
+  "7066bb7e051463a2"
+ ],
+ "splash": [
+  "2be464072b438352",
+  "88dce341e3b91045",
+  "8115011accf38848",
+  "9af6f27159416590"
+ ],
+ "water-drop": [
+  "57ded2fd00b9fc0e",
+  "ea4d9c7f98d8fa3d",
+  "fe3c6ace1e34015b",
+  "4e45ffe99d298b35"
+ ],
+ "bubble": [
+  "a44f4c11bc35db47",
+  "f1eae9588b64ed8a",
+  "f66cc27b1018a09b",
+  "5ffbe3e02c777729"
+ ],
+ "wind": [
+  "28497f0064d9355f",
+  "5dabc9c769eab62a",
+  "77e203070122b8b3",
+  "138806084559d0ca"
+ ],
+ "glass-break": [
+  "088d797e2674b933",
+  "ea164c32179eccad",
+  "df7046dc8a4ecb53",
+  "7341e85c88c4aa6a"
+ ],
+ "thud": [
+  "58475839bb37f325",
+  "8955ced2c8ba1e0a",
+  "4413b031342130e7",
+  "db1c7b3a9d7cf188"
+ ],
+ "toss": [
+  "e26145c70968f2a2",
+  "522713165f904b78",
+  "4531dc422abe8b9c",
+  "88d7611dc9d33944"
+ ],
+ "fire-crackle": [
+  "83427e672f3c3826",
+  "bea6418619fbf09e",
+  "7ef1183fbf6af094",
+  "e47a9c40b637c8f2"
+ ],
+ "crate-break": [
+  "959a29f073972dc6",
+  "c81a45a185f4fff1",
+  "6f7551deb3550878",
+  "8d84f697b43d7d61"
+ ],
+ "pot-break": [
+  "0c2a2546b6188439",
+  "2bb3699f47a395c2",
+  "02ff5df668c338cc",
+  "449f0804b7d94ca9"
+ ],
+ "metal-clang": [
+  "ce78375f9593376b",
+  "fc1471cb10a35620",
+  "4b3ee16cf907578d",
+  "2d023f9523188d71"
+ ],
+ "rock-crumble": [
+  "8efbfc11ab5bb92f",
+  "0d03d6ac53a2fe24",
+  "ca377daa2f01f49a",
+  "22abb9f475597bb9"
+ ],
+ "ignite": [
+  "febcf31897f5ac15",
+  "dc7b9a1a2a4447eb",
+  "392bc0ab9ed0801a",
+  "7a990361017ec033"
+ ],
+ "bat-flap": [
+  "e6de52d253d869b6",
+  "e90a2e0be090933f",
+  "3cc6c2927095da86",
+  "fcf25e6937fcecd5"
+ ],
+ "slime-blob": [
+  "c12fe42bd1630bf5",
+  "7696e942e61a3b6c",
+  "f786b8dbd9a2073f",
+  "d447b87f8a707b69"
+ ],
+ "chirp": [
+  "19ed0b43d6fc2361",
+  "a98f8c5b50cb7049",
+  "14673be6c8501ef7",
+  "622314c0ec11e232"
+ ],
+ "growl-small": [
+  "a94f72116bb88a3d",
+  "f763b482bf109860",
+  "10fd33dfe7e4f0de",
+  "167305da036e6e08"
+ ],
+ "ghost-moan": [
+  "bb39546933254f15",
+  "e95a9afbe9f019c5",
+  "b82faef5e50be3b2",
+  "5c8296a01225109f"
+ ],
+ "bee-buzz": [
+  "df978d8f4c34118f",
+  "dc9600736eabb058",
+  "cfc6c08174cfe395",
+  "493ecad056ada3af"
+ ],
+ "creature-hurt": [
+  "0b3621b71bc38c27",
+  "5578845cab4f3d77",
+  "b9af2dec17646841",
+  "569502890ea2520b"
+ ],
+ "creature-die": [
+  "3bb3daa4178a2be1",
+  "013397823f8771ad",
+  "7fbb877000e41a38",
+  "6f344912c3827ac1"
+ ],
+ "voice-babble": [
+  "b66557e546c228c6",
+  "f6c4a441064e15a3",
+  "feec5020b80a21c7",
+  "3552c809959b6c28"
+ ],
+ "zombie-groan": [
+  "43dc41c655c93acc",
+  "dd37e694a0399043",
+  "dc2d3b84b7d8eb2a",
+  "550541a13480c7c6"
+ ],
+ "roar": [
+  "49b5c7989954c50b",
+  "68bf26a45c7ce9ab",
+  "dd49ef32f9c41e83",
+  "77279810b08684ff"
+ ],
+ "dog-bark": [
+  "15c6cc12db8f719d",
+  "6a68547679149fb0",
+  "23d7a05993616dfd",
+  "6147a85c57e57954"
+ ],
+ "cat-meow": [
+  "fbc01c50c5f2171e",
+  "5960354652505879",
+  "dc4113d27cf424d7",
+  "0756acd6fc158e7f"
+ ],
+ "rain-loop": [
+  "5b39d2f03daf8d6c",
+  "9a0bfa5e7967dee7",
+  "63da9ddb52185e31",
+  "9efe111d05889a0c"
+ ],
+ "wind-loop": [
+  "323cb039f0f23df5",
+  "0c9813483ed99d2d",
+  "afd99dcad47379cd",
+  "5ca2fd320296f43a"
+ ],
+ "thunder-far": [
+  "87c9aaab933aa8e8",
+  "091d5377eac50268",
+  "e472a69d95f12dd5",
+  "926775d616561c0c"
+ ],
+ "rain-drop": [
+  "47e62cf51cddd2cd",
+  "63db89ac37fd2c45",
+  "0dd0ebfb393fab76",
+  "7e74f5682ba42605"
+ ],
+ "bird-chirp": [
+  "305ee19d7d7a7fba",
+  "caf202121484b430",
+  "224b4db9da1928e7",
+  "57d064a33431d9d9"
+ ],
+ "frog-croak": [
+  "0483dffd196826af",
+  "971382874e197a90",
+  "b27d1f882b5eb4a4",
+  "89b835a976fc673c"
+ ],
+ "leaf-rustle": [
+  "2abb30542ec9d3c1",
+  "cef0679fbcf71d36",
+  "e84ba5ba3475bbec",
+  "31942104b803a9a5"
+ ],
+ "stone-drop": [
+  "9b26a40c164d7639",
+  "4b150f7c35268acc",
+  "fc303531b0be149f",
+  "209cf14197ef128d"
+ ],
+ "thunder-crack": [
+  "d9b3bd33e840b647",
+  "a64711ecbaad117a",
+  "402945e584383990",
+  "83a84f7727032ad2"
+ ],
+ "ocean-wave": [
+  "801e3463bc8d8f30",
+  "011553ea0f958ed5",
+  "4caaaebd15dd015d",
+  "327bdf9c3bfc08ca"
+ ],
+ "rain-burst": [
+  "d09a9cbcc37608b3",
+  "c7e2333a7739db7b",
+  "93dddd54109fdd58",
+  "9c276a1ebf1df158"
+ ],
+ "dive-splash": [
+  "ff3f0dde9824d27d",
+  "fc48b0f6cd87958a",
+  "52d5e0ee7091eb7d",
+  "0d68b7b99a1d9464"
+ ],
+ "card-flip": [
+  "3e26a4415da8a7e8",
+  "7f9634f54334c24e",
+  "c40d88a3de959ef2",
+  "045844fa3bd76fe0"
+ ],
+ "card-deal": [
+  "4a1df8512e6404e2",
+  "cc7bb07c0f410aa1",
+  "ec2a321d4c689aea",
+  "bb0bd8a384a2255b"
+ ],
+ "card-place": [
+  "a061f06fd47361da",
+  "2246396b265614d0",
+  "700b5d59e6987890",
+  "07a427d2dc050649"
+ ],
+ "card-shuffle": [
+  "dcf6a67a32e9692d",
+  "5bb250942e43e792",
+  "3970b7099f3e8f43",
+  "d5086f65f6c0cc1c"
+ ],
+ "chip-stack": [
+  "f5c09e82436dab89",
+  "e9f40cb5709f3536",
+  "4c58f321a3b81c55",
+  "3dcee94e599d2326"
+ ],
+ "dice-roll": [
+  "1a53c70e8375c600",
+  "b58053c2369fd497",
+  "0b326d6a038e0de5",
+  "aa15bf7396ed75a9"
+ ],
+ "slot-spin": [
+  "01e805d060a4161b",
+  "9e64b968c8c092db",
+  "18bb02c71222d69f",
+  "13201d3bbcc9e334"
+ ],
+ "slot-stop": [
+  "4f62a731329d9c52",
+  "c642fe75a977dd64",
+  "8e1ebcdfabe8fc7c",
+  "410461d9bc30e812"
+ ],
+ "jackpot": [
+  "127f0edaa9f5f1e0",
+  "38af7829527456f8",
+  "3d031019eec7e408",
+  "d2d4282b3427a80a"
+ ],
+ "engine-start": [
+  "ec95418efe9e8456",
+  "6f63cf0457524bf0",
+  "f142674ded0e8fc8",
+  "80e540134e195e76"
+ ],
+ "engine-rev": [
+  "d5cf2dc8fb500e60",
+  "7876811dcf33c66d",
+  "bce0c0bbe78f0d1f",
+  "1857777d5cde1ae2"
+ ],
+ "tire-screech": [
+  "9062515c7a3df5ef",
+  "400e8a476848f7df",
+  "f3204b6ba445ece6",
+  "b08b197e8e77f8d7"
+ ],
+ "car-crash": [
+  "18f35f643534f8cc",
+  "5508a5cc23bd8e2f",
+  "1dd988873d28e5b2",
+  "a23d810f3befa9ba"
+ ],
+ "car-horn": [
+  "9f162fc00c2d2249",
+  "31e081750327acf7",
+  "07a59727bfa7ce69",
+  "0f5f561249814bf8"
+ ],
+ "boost": [
+  "a0e302d9a7a474b5",
+  "ad1e2b11a9864281",
+  "f48bade1c6e43486",
+  "bacb153926d44ebc"
+ ],
+ "race-light": [
+  "71ed6712a1a91996",
+  "fcb21208af803e64",
+  "505216a5c861a7ff",
+  "3f784605766d22bc"
+ ],
+ "jumpscare": [
+  "f22e632686eb6cee",
+  "d8a1c06848f96612",
+  "48ea45e448a1b708",
+  "a2cb516d89a0db46"
+ ],
+ "dread-drone": [
+  "c53afcd09243f95d",
+  "7f1101e8c3601d32",
+  "aeaefe74b823a47a",
+  "009e907693befa9f"
+ ],
+ "whisper": [
+  "491bc57db4d9606a",
+  "d80054b6d75aeb13",
+  "25c3ec51d25267f3",
+  "928766941eb2e03b"
+ ],
+ "horror-sting": [
+  "86940862dd797fd2",
+  "ab9f7180caa9c6b9",
+  "99acd357e6986847",
+  "2497aa85b1561ac6"
+ ],
+ "chains-rattle": [
+  "b36acc8c0b598199",
+  "f5874a214c5a6973",
+  "c5fde3e8dcb4ffd3",
+  "7620fa0d05a70ea5"
+ ],
+ "static-burst": [
+  "fc43a2eae50a89c5",
+  "957f99fca5af47ae",
+  "f7b80dfa7dc862be",
+  "947571949d0f4b93"
+ ],
+ "music-box": [
+  "00644a9f44f2411b",
+  "9579bf5b0d8f4798",
+  "9b49ffd83f4139a0",
+  "111939b7655f4504"
+ ],
+ "axe-chop": [
+  "b9987b6c68a53b77",
+  "1d3edf1d3627047b",
+  "f869df00af2b3bed",
+  "6703938f40fa158b"
+ ],
+ "tree-fall": [
+  "273de081e9d59c49",
+  "95e7e5d49ff4b48f",
+  "5c515eec34831137",
+  "ed8e53206fcda6a4"
+ ],
+ "pickaxe-mine": [
+  "6201d1374216f53d",
+  "44b74da6ca0933ab",
+  "cf6154e58557d502",
+  "ccb7f376770c5ba8"
+ ],
+ "dig": [
+  "b9bec820d88511a0",
+  "a05f658e9707fe20",
+  "0f721afbc94ae500",
+  "f6b03ca251d87869"
+ ],
+ "plant-seed": [
+  "4a1c86bc9d67d528",
+  "101ab56c1c8676ec",
+  "6e0709be06e88eb1",
+  "d09c6ff1992ae15b"
+ ],
+ "watering-can": [
+  "8963c1b712026ba0",
+  "2dcde3b20542bfa6",
+  "9424747a207cbd84",
+  "5bb29097c530fe05"
+ ],
+ "harvest": [
+  "9c8eeeb8d05904b7",
+  "14e4aed4283f4d26",
+  "f57d9b6801556b9a",
+  "e563d8aec580c8a8"
+ ],
+ "fishing-cast": [
+  "85d2048451ea94dc",
+  "45235fd8256bc251",
+  "9b2956a4ea87780f",
+  "50164bd65e65a54c"
+ ],
+ "fish-bite": [
+  "b421008b70be17d7",
+  "5feb74da4dc1e4a2",
+  "d2171254782d9f3e",
+  "484cc4937dd126fe"
+ ],
+ "computer-beep": [
+  "dfb3d49fb4e00faf",
+  "d090809b9a6affdb",
+  "da884a2649dc9923",
+  "1e27a9fb026e4ab1"
+ ],
+ "scan": [
+  "11503e5206efd456",
+  "065f240267ea71ee",
+  "3ead7a8ad3720ebb",
+  "5c571dfcb6a1c626"
+ ],
+ "access-granted": [
+  "8c28523321fceac7",
+  "7b2df0741c3067dc",
+  "606eed32b1d8da6e",
+  "35278bb799537d13"
+ ],
+ "access-denied": [
+  "bd0389d7946fbe3f",
+  "41a7b5daf964dd16",
+  "baa3523b8abddef3",
+  "b07e5912a59e307a"
+ ],
+ "door-slide": [
+  "c159e86e7ed9945f",
+  "dc6889e591826730",
+  "32cbe68aa4a0626a",
+  "21d6c8d2cbfbaf97"
+ ],
+ "robot-chatter": [
+  "a1734792d3474b6b",
+  "9934fc29e74b12ef",
+  "c3038fe1312b9dcb",
+  "62c84a352f7c448e"
+ ],
+ "shutdown": [
+  "e523e6ed5ebcca94",
+  "d57a45cdee889a4f",
+  "6529b10674dcbd2b",
+  "270cc5102281b973"
+ ],
+ "glitch": [
+  "ba9140cf4d32f017",
+  "5d8b0290aee613ff",
+  "1e81c3e75e8077bd",
+  "d520aae6a9192ce6"
+ ],
+ "swap": [
+  "4283d44dce217ae0",
+  "e9af992c5287750e",
+  "5f0541594f0c0c4b",
+  "59abdfbdc19c3c79"
+ ],
+ "match": [
+  "c223b1c1f35c55df",
+  "00085860dd7f6701",
+  "0ce8eed7d9fdc520",
+  "ecd9b730253d5ddc"
+ ],
+ "combo-chain": [
+  "2783917708751004",
+  "91f425748561ff7e",
+  "6e542cdf99b7f6e4",
+  "987d335c87077730"
+ ],
+ "line-clear": [
+  "6f4d9ef4292586f8",
+  "e40d05242337b187",
+  "448e2195e12ca8c5",
+  "1ca746afe7d2a5da"
+ ],
+ "piece-lock": [
+  "6e0832362891d4ed",
+  "a7fdd2a3795ce387",
+  "af4dbb025ce935aa",
+  "f2641a1e2a87032d"
+ ],
+ "merge": [
+  "1fdd21e2ccfd58a5",
+  "408a73ea43915d93",
+  "cc491161e7b6d1ed",
+  "9215a4244dfa1f29"
+ ]
+}

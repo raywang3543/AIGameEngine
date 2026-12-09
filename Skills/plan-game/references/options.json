@@ -1,0 +1,65 @@
+{
+  "dimension": {
+    "2d": "2D",
+    "3d": "3D"
+  },
+  "genre": {
+    "platformer": "平台跳跃",
+    "action": "动作",
+    "shooter": "射击",
+    "racing": "竞速",
+    "puzzle": "解谜／益智",
+    "strategy": "策略／塔防",
+    "simulation": "模拟／经营",
+    "rpg": "角色扮演",
+    "adventure": "冒险／探索",
+    "narrative": "叙事／视觉小说",
+    "horror": "恐怖／逃生",
+    "rhythm": "节奏",
+    "sports": "体育",
+    "sandbox": "沙盒",
+    "casual": "休闲",
+    "custom": "自定义"
+  },
+  "artStyle": {
+    "pixel": "像素",
+    "hand_drawn": "手绘",
+    "ink_wash": "水墨",
+    "anime": "动漫／赛璐珞",
+    "flat": "扁平图形",
+    "minimal": "极简",
+    "voxel": "体素",
+    "low_poly": "低多边形",
+    "stylized_3d": "风格化 3D",
+    "realistic": "写实",
+    "auto": "交给 Agent 决定",
+    "custom": "自定义"
+  },
+  "theme": {
+    "fantasy": "奇幻",
+    "modern": "现代",
+    "medieval": "中世纪",
+    "cyberpunk": "赛博朋克",
+    "space": "太空",
+    "historical": "历史",
+    "retro": "复古",
+    "nature": "自然",
+    "post_apocalyptic": "末世",
+    "auto": "交给 Agent 决定",
+    "custom": "自定义"
+  },
+  "orientation": {
+    "landscape": "横屏",
+    "portrait": "竖屏"
+  },
+  "playMode": {
+    "single_player": "单机",
+    "lan": "局域网联机"
+  },
+  "inputMethods": {
+    "keyboard": "键盘",
+    "pointer": "鼠标／指针",
+    "touch": "触屏",
+    "gamepad": "Web 标准手柄"
+  }
+}

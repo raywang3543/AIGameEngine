@@ -1,0 +1,16 @@
+# 乐谱管线依赖（Python >= 3.12）
+# 全部为 pip 包：不需要 fluidsynth / ffmpeg 等命令行程序。
+music21>=10
+scoreproof==0.2.0
+pydub>=0.25
+requests>=2.31
+# WAV：进程内渲染 MIDI（tinysoundfont 自带 TinySoundFont 原生库）
+tinysoundfont>=0.3
+# MP3：进程内编码（lameenc 自带 LAME 原生库）
+lameenc>=1.7
+# MP3 回退路径用的 ffmpeg 二进制（pip 自带，不依赖系统安装）
+imageio-ffmpeg>=0.5
+# Python 3.13 起标准库移除 audioop，而 pydub 0.25.1 没有声明任何依赖，
+# 缺它会在处理音频时报 ModuleNotFoundError: No module named 'pyaudioop'。
+# 该标记在 3.12 上不会安装任何东西。
+audioop-lts; python_version >= "3.13"

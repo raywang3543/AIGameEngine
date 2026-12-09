@@ -1,0 +1,44 @@
+.dash-menu {
+  list-style: none;
+  text-align: right;
+  margin-right: @padding-large;
+  font-size: 2em;
+  .font-header;
+
+  li {
+    margin-bottom: 10px;  
+  
+    a {
+      color: @color-light2; 
+      &.active { color: @color-light1; }
+      &:hover { color: @color-light1; }
+    }
+  }
+}
+
+.dash-page {
+  overflow: auto;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  z-index: @z-page;
+  background-color: @color-light1;
+}
+
+// Sits above .dash-page but below the sidebar, so it only spans the content area.
+.dash-footer {
+  position: fixed;
+  bottom: 0px;
+  left: @size-sidebar;
+  right: 0px;
+  z-index: @z-page;
+  padding: @padding-small-2x @padding-large;
+  text-align: center;
+  color: @color-light4;
+  background-color: @color-light1;
+  border-top: 1px solid #E7E7E7;
+
+  a { color: @color-blue; }
+}

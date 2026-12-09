@@ -1,0 +1,4 @@
+interface:
+  display_name: "实现游戏"
+  short_description: "按游戏策划依次复制插件、制作和接入资源、完成游戏开发与验收"
+  default_prompt: "用 $implement-game 按当前策划实现游戏，并逐项完成开发计划中的验收。"

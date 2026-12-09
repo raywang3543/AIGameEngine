@@ -1,0 +1,19 @@
+name: game_config
+description: Hand-authored JSON game configuration and runtime loader.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.4
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  assets:
+    # BEGIN CONFIG ASSETS
+    - assets/configs/
+    # END CONFIG ASSETS

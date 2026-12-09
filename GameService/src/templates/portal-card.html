@@ -1,0 +1,14 @@
+<article class="game-card" data-type="{{type}}" data-search="{{search}}" aria-labelledby="game-{{id}}" aria-describedby="game-description-{{id}}">
+  <div class="card-media">
+    <img class="card-art" src="{{icon}}" alt="" width="512" height="512" decoding="async"{{#unless eager}} loading="lazy"{{/unless}}>
+  </div>
+  <div class="card-copy">
+    <h2 class="card-title" id="game-{{id}}" title="{{title}}">{{title}}</h2>
+    <p class="sr-only" id="game-description-{{id}}">{{label}}。{{description}}</p>
+    <div class="card-action">
+      <a class="launch" href="{{href}}" aria-label="开始游戏：{{title}}">开始游戏</a>
+      <button class="remake" type="button" data-game-id="{{gameId}}" aria-label="重做：{{title}}" {{#unless gameId}}disabled title="尚未登记游戏 ID"{{/unless}} hidden>重做</button>
+      {{#if canDelete}}<button class="delete-game" type="button" data-slug="{{slug}}" data-game-id="{{gameId}}" aria-label="删除：{{title}}" hidden>删除</button>{{/if}}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,12 @@
+name: game_net
+description: Engine-independent multiplayer sessions, synchronization and HTTP signaling.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.4
+dependencies:
+  http: ^1.6.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.28.0

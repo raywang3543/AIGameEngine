@@ -1,0 +1,14 @@
+{
+  "pid": 13141,
+  "port": 9000,
+  "root": "/Users/ray/projects/GameEngine2D/project2D/build/web",
+  "command": [
+    "/opt/homebrew/bin/node",
+    "/Users/ray/projects/GameEngine2D/Tools/FileServer/index.js",
+    "-p",
+    "9000",
+    "--openindex",
+    "--no-openbrowser"
+  ],
+  "startedAtUtc": "2026-10-23T07:10:19.981709+00:00"
+}
