@@ -1,6 +1,6 @@
 # Vegetation Studio 程序化植被与场景工作台
 
-`ThirdParty/Vegetation Studio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](../../ThirdParty/Vegetation%20Studio/README.md) · [包定义](../../ThirdParty/Vegetation%20Studio/package.json)
+`ThirdParty/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](../../ThirdParty/VegetationStudio/README.md) · [包定义](../../ThirdParty/VegetationStudio/package.json)
 
 ## 项目功能与作用
 
@@ -14,14 +14,14 @@
 | Sketch Studio | `/sketch.html` | 用 3D 笔画绘制枝干骨架，再添加叶片和风动效果。 |
 | Legacy | `/legacy.html` | 使用旧版树木原型。 |
 
-贴图编辑器可用节点图生成叶片、树皮、花朵等素材，输出颜色、法线、高度和粗糙度通道，也可将贴图存进素材库后复用。导出格式随工作台而异，项目提供 GLB、带贴图的拆分 glTF 或 FBX、LOD 打包和透明背景截图等入口。[贴图与导出说明](../../ThirdParty/Vegetation%20Studio/README.md) · [Clay 工作台入口](../../ThirdParty/Vegetation%20Studio/clay.html) · [Sketch 工作台入口](../../ThirdParty/Vegetation%20Studio/sketch.html)
+贴图编辑器可用节点图生成叶片、树皮、花朵等素材，输出颜色、法线、高度和粗糙度通道，也可将贴图存进素材库后复用。导出格式随工作台而异，项目提供 GLB、带贴图的拆分 glTF 或 FBX、LOD 打包和透明背景截图等入口。[贴图与导出说明](../../ThirdParty/VegetationStudio/README.md) · [Clay 工作台入口](../../ThirdParty/VegetationStudio/clay.html) · [Sketch 工作台入口](../../ThirdParty/VegetationStudio/sketch.html)
 
 ## 启动方式
 
 源码环境使用 **Node.js 20.19+ 或 22.12+**、npm 和支持 WebGL 2 的浏览器。从仓库根目录进入项目并安装锁定依赖。
 
 ```bash
-cd "ThirdParty/Vegetation Studio"
+cd "ThirdParty/VegetationStudio"
 npm ci
 ```
 
@@ -32,14 +32,14 @@ npm ci
 | Electron 桌面 | `bash start-client.sh` 使用已有网页构建并在缺少时构建。也可使用 `npm run electron` 先构建再启动，或用 `npm run electron:dev` 联动 Vite 热更新。 |
 | Windows | `start.cmd scene` 等命令可直接打开开发网页。运行 `npm run dist:win` 可构建 Windows x64 目录版和便携版。 |
 
-`start-service.sh web` 使用 7006，开发端口使用 7005，与其他第三方项目（7001–7004、7007–7008）互不冲突，可以同时启动。[网页启动脚本](../../ThirdParty/Vegetation%20Studio/start-service.sh) · [桌面启动脚本](../../ThirdParty/Vegetation%20Studio/start-client.sh) · [Windows 启动脚本](../../ThirdParty/Vegetation%20Studio/start.cmd)
+`start-service.sh web` 使用 7006，开发端口使用 7005，与其他第三方项目（7001–7004、7007–7008）互不冲突，可以同时启动。[网页启动脚本](../../ThirdParty/VegetationStudio/start-service.sh) · [桌面启动脚本](../../ThirdParty/VegetationStudio/start-client.sh) · [Windows 启动脚本](../../ThirdParty/VegetationStudio/start.cmd)
 
 ## 使用方法
 
 1. **单个资产。** 用 Tree Studio 打开对应类别的内置预设，在枝干骨架或大型树冠视图检查结构，调节枝干、树叶和颜色，再切回成品视图，从多个角度检查轮廓。需要新贴图时打开节点编辑器，将结果保存并应用到相应槽位。
 2. **可复用素材。** 保存预设或导出 JSON 以便后续编辑。把资产优化到所需的 LOD 后导出 GLB，再导入目标引擎。需要保持贴图和模型可独立编辑时，可选择工作台提供的拆分导出。
 3. **组装环境。** 打开 Scene Studio，放入库中资产并设置位置、旋转、比例。可以导入参照图、绘制地面与草层。导出场景时可勾选 Three.js 光照 JSON。桌面版把它放在 GLB 旁，网页则可下载包含两者的 ZIP。
-4. **转到 Blender。** 项目附带 `blender/vegetation_studio_bridge.py`，工作台可以把活跃资产交给可用的本机 Blender 桥接。用于渲染可选择 `lookdev`，需要原始导入时可选 `raw`。[场景导出及光照说明](../../ThirdParty/Vegetation%20Studio/README.md#在-threejs-中加载场景和光照) · [Blender 桥接脚本](../../ThirdParty/Vegetation%20Studio/blender/vegetation_studio_bridge.py)
+4. **转到 Blender。** 项目附带 `blender/vegetation_studio_bridge.py`，工作台可以把活跃资产交给可用的本机 Blender 桥接。用于渲染可选择 `lookdev`，需要原始导入时可选 `raw`。[场景导出及光照说明](../../ThirdParty/VegetationStudio/README.md#在-threejs-中加载场景和光照) · [Blender 桥接脚本](../../ThirdParty/VegetationStudio/blender/vegetation_studio_bridge.py)
 
 ## MCP 支持与调用方法
 
@@ -55,9 +55,9 @@ MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作
     "vegetation-studio": {
       "command": "node",
       "args": [
-        "/path/to/AIGameEngine/ThirdParty/Vegetation Studio/mcp/server.mjs",
+        "/path/to/AIGameEngine/ThirdParty/VegetationStudio/mcp/server.mjs",
         "--token-file",
-        "/path/to/AIGameEngine/ThirdParty/Vegetation Studio/.vegetation_studio_mcp.json",
+        "/path/to/AIGameEngine/ThirdParty/VegetationStudio/.vegetation_studio_mcp.json",
         "--no-autolaunch"
       ]
     }
@@ -65,7 +65,7 @@ MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作
 }
 ```
 
-上例的 `--no-autolaunch` 让调用只连接已经启动的桌面。省略它时，首次需要桥接的调用可尝试启动可用的 Electron 或打包应用，源码版应先安装依赖并构建前端。只请求 `tools/list` 时服务可以直接返回工具定义。若使用 Streamable HTTP，先启动 Electron，再将 MCP 客户端指向连接文件中的 `mcpHttpUrl`，并以同文件的 `token` 设置 `Authorization: Bearer <token>`。连接地址和凭据以当前文件为准。[stdio 桥接源码](../../ThirdParty/Vegetation%20Studio/mcp/server.mjs) · [桌面配置生成源码](../../ThirdParty/Vegetation%20Studio/electron/main.mjs) · [HTTP MCP 入口](../../ThirdParty/Vegetation%20Studio/electron/app-server.mjs)
+上例的 `--no-autolaunch` 让调用只连接已经启动的桌面。省略它时，首次需要桥接的调用可尝试启动可用的 Electron 或打包应用，源码版应先安装依赖并构建前端。只请求 `tools/list` 时服务可以直接返回工具定义。若使用 Streamable HTTP，先启动 Electron，再将 MCP 客户端指向连接文件中的 `mcpHttpUrl`，并以同文件的 `token` 设置 `Authorization: Bearer <token>`。连接地址和凭据以当前文件为准。[stdio 桥接源码](../../ThirdParty/VegetationStudio/mcp/server.mjs) · [桌面配置生成源码](../../ThirdParty/VegetationStudio/electron/main.mjs) · [HTTP MCP 入口](../../ThirdParty/VegetationStudio/electron/app-server.mjs)
 
 ### 工具及参数
 
@@ -105,7 +105,7 @@ MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作
 | 粘土 | `clay_export_glb` | 保存当前粘土资产的 GLB。可选路径、合并方式和装饰。 |
 | Blender | `blender_send_asset` | 将当前工作台资产交给 Blender，接受 `format`、`renderMode`、`assetName`、`collection` 等设置。 |
 
-[MCP 工具参数和实现](../../ThirdParty/Vegetation%20Studio/mcp/tools.mjs)
+[MCP 工具参数和实现](../../ThirdParty/VegetationStudio/mcp/tools.mjs)
 
 ### 调用示例
 

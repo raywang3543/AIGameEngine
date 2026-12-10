@@ -63,7 +63,7 @@ npm ci
 
 ## MCP 支持与调用方法
 
-MCP 服务按 `ThirdParty/behaviortrees` 的分层方式实现：**纯逻辑核心 → 官方 SDK 工具注册 → esbuild 内存打包的 stdio 启动器**。它让 AI 客户端（Claude Desktop、WorkBuddy、ChatGPT 等）读取、校验、编辑和转换乐谱，并生成可在本地编辑器打开的链接。服务仍然完全本地：不监听端口、不联网、不需要账号。
+MCP 服务按 `ThirdParty/BehaviorTrees` 的分层方式实现：**纯逻辑核心 → 官方 SDK 工具注册 → esbuild 内存打包的 stdio 启动器**。它让 AI 客户端（Claude Desktop、WorkBuddy、ChatGPT 等）读取、校验、编辑和转换乐谱，并生成可在本地编辑器打开的链接。服务仍然完全本地：不监听端口、不联网、不需要账号。
 
 ### 组成与运行
 
