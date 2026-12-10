@@ -1,12 +1,12 @@
 # 乐谱转换工具
 
-`Tools/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](../../Tools/MidiConverter/index.html) · [包定义](../../Tools/MidiConverter/package.json) · [页面逻辑](../../Tools/MidiConverter/src/main.ts) · [编辑操作](../../Tools/MidiConverter/src/editor-ops.ts) · [桌面外壳](../../Tools/MidiConverter/electron/main.cjs) · [MCP 工具](../../Tools/MidiConverter/mcp/index.ts)
+`Tools/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
 
 ## 项目功能与作用
 
 | 能力 | 行为 | 实现位置 |
 | --- | --- | --- |
-| 乐谱解析 | 按**文件内容**识别，不看扩展名：ZIP 魔数（`PK\x03\x04`）按 `.mxl` 压缩包走 `parseAuto(Uint8Array)`；含 `score-partwise` / `score-timewise` 根元素按 MusicXML 文本走 `parseAuto(text)`；出现 `X:`（允许前置 BOM、空行与 `%` 注释）或 `K:` 字段按 ABC 走 `parseAbc`；都不匹配时交给 `parseAuto` 报出明确错误。单个文件上限 25 MB。 | [src/main.ts](../../Tools/MidiConverter/src/main.ts) `parseFile` / `loadFile` |
+| 乐谱解析 | 按**文件内容**识别，不看扩展名：ZIP 魔数（`PK\x03\x04`）按 `.mxl` 压缩包走 `parseAuto(Uint8Array)`；含 `score-partwise` / `score-timewise` 根元素按 MusicXML 文本走 `parseAuto(text)`；出现 `X:`（允许前置 BOM、空行与 `%` 注释）或 `K:` 字段按 ABC 走 `parseAbc`；都不匹配时交给 `parseAuto` 报出明确错误。单个文件上限 25 MB。 | [src/main.ts](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) `parseFile` / `loadFile` |
 | 乐谱信息 | 文件栏显示乐谱标题与文件名，播放器显示时长。「进阶工具」中的「乐谱详情」显示声部数、小节数、音符数和识别出的格式。 | `refreshDerived` |
 | 结构校验 | 结构错误和空乐谱提示显示在导出按钮下方。结构错误会禁用 MIDI 导出，空乐谱会禁用两个导出按钮。非阻断提示出现在「进阶工具」。 | `refreshDerived` |
 | MIDI 导出 | `exportMidiWithTimingMap(score, { defaultTempo: 120 })` 生成 SMF Type 1、默认 480 TPQ 的 MIDI 字节，以及 MIDI 时间 ↔ 小节/拍的时间映射 sidecar。 | `loadFile` |
@@ -68,11 +68,11 @@ MCP 服务按 `Tools/BehaviorTrees` 的分层方式实现：**纯逻辑核心 �
 
 | 文件 | 作用 |
 | --- | --- |
-| [mcp/core.ts](../../Tools/MidiConverter/mcp/core.ts) | 纯逻辑层：乐谱解析（按内容识别 xml/mxl/abc）、`validate` 校验、信息统计、四格式转换、编辑操作清单与执行、分享链接的 `deflateRaw` + base64url 编码。 |
-| [mcp/index.ts](../../Tools/MidiConverter/mcp/index.ts) | 用 `@modelcontextprotocol/server` 的 `McpServer` 注册 7 个工具；参数用 zod 校验，带 `annotations` 与 `instructions`。 |
-| [mcp/server.mjs](../../Tools/MidiConverter/mcp/server.mjs) | stdio 入口：esbuild 把 `mcp/index.ts` 及其依赖的 `src/editor-ops.ts` 打包进内存，用 `module.registerHooks` 加载后交给 `serveStdio`；不写磁盘、无需预先构建，同时导出 `loadMcpEntry` 供测试复用。 |
-| [mcp/test.mjs](../../Tools/MidiConverter/mcp/test.mjs) | 7 项端到端测试（`node:test`），含真实子进程的 `StdioClientTransport` 连接。 |
-| [mcp/mcp.json](../../Tools/MidiConverter/mcp/mcp.json) | 客户端配置示例。 |
+| [mcp/core.ts](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/core.ts) | 纯逻辑层：乐谱解析（按内容识别 xml/mxl/abc）、`validate` 校验、信息统计、四格式转换、编辑操作清单与执行、分享链接的 `deflateRaw` + base64url 编码。 |
+| [mcp/index.ts](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts) | 用 `@modelcontextprotocol/server` 的 `McpServer` 注册 7 个工具；参数用 zod 校验，带 `annotations` 与 `instructions`。 |
+| [mcp/server.mjs](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/server.mjs) | stdio 入口：esbuild 把 `mcp/index.ts` 及其依赖的 `src/editor-ops.ts` 打包进内存，用 `module.registerHooks` 加载后交给 `serveStdio`；不写磁盘、无需预先构建，同时导出 `loadMcpEntry` 供测试复用。 |
+| [mcp/test.mjs](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/test.mjs) | 7 项端到端测试（`node:test`），含真实子进程的 `StdioClientTransport` 连接。 |
+| [mcp/mcp.json](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/mcp.json) | 客户端配置示例。 |
 
 服务是**无状态**的：每次调用都在参数里带乐谱，返回新乐谱或数据，不保存会话、不写回用户原文件。运行前不需要启动网页服务，也不需要 `npm run build`。
 
