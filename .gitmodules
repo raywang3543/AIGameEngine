@@ -1,16 +1,16 @@
-[submodule "Tools/BehaviorTrees"]
-	path = Tools/BehaviorTrees
+[submodule "ThirdParty/BehaviorTrees"]
+	path = ThirdParty/BehaviorTrees
 	url = https://github.com/raywang3543/BehaviorTrees.git
 	branch = main
-[submodule "Tools/MidiConverter"]
-	path = Tools/MidiConverter
+[submodule "ThirdParty/MidiConverter"]
+	path = ThirdParty/MidiConverter
 	url = https://github.com/raywang3543/MidiConverter.git
 	branch = main
-[submodule "Tools/PlinkFX"]
-	path = Tools/PlinkFX
+[submodule "ThirdParty/PlinkFX"]
+	path = ThirdParty/PlinkFX
 	url = https://github.com/raywang3543/PlinkFX.git
 	branch = main
-[submodule "Tools/VegetationStudio"]
-	path = Tools/VegetationStudio
+[submodule "ThirdParty/VegetationStudio"]
+	path = ThirdParty/VegetationStudio
 	url = https://github.com/raywang3543/VegetationStudio.git
 	branch = main

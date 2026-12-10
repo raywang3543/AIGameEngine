@@ -1,6 +1,6 @@
 # Vegetation Studio 程序化植被与场景工作台
 
-`Tools/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md) · [包定义](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/package.json)
+`ThirdParty/VegetationStudio` 是基于 Three.js 的 3D 资产工作台。它提供可编辑的参数化植被、石头、粘土风格植物、程序贴图与场景组装，适合制作游戏环境资产。网页可独立使用，Electron 桌面版另外提供本地 MCP 控制桥和文件导出。[项目说明](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/README.md) · [包定义](https://github.com/raywang3543/VegetationStudio/blob/deb3dd63db8162a18c5cc9f36a476a9b9750144b/package.json)
 
 ## 项目功能与作用
 
@@ -21,7 +21,7 @@
 源码环境使用 **Node.js 20.19+ 或 22.12+**、npm 和支持 WebGL 2 的浏览器。从仓库根目录进入项目并安装锁定依赖。
 
 ```bash
-cd "Tools/VegetationStudio"
+cd "ThirdParty/VegetationStudio"
 npm ci
 ```
 
@@ -55,9 +55,9 @@ MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作
     "vegetation-studio": {
       "command": "node",
       "args": [
-        "/path/to/AIGameEngine/Tools/VegetationStudio/mcp/server.mjs",
+        "/path/to/AIGameEngine/ThirdParty/VegetationStudio/mcp/server.mjs",
         "--token-file",
-        "/path/to/AIGameEngine/Tools/VegetationStudio/.vegetation_studio_mcp.json",
+        "/path/to/AIGameEngine/ThirdParty/VegetationStudio/.vegetation_studio_mcp.json",
         "--no-autolaunch"
       ]
     }

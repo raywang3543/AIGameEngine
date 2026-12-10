@@ -1,6 +1,6 @@
 # 乐谱转换工具
 
-`Tools/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
+`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/index.html) · [包定义](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/package.json) · [页面逻辑](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/main.ts) · [编辑操作](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/src/editor-ops.ts) · [桌面外壳](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/electron/main.cjs) · [MCP 工具](https://github.com/raywang3543/MidiConverter/blob/f135291f671776a5ffefc099fc929b846d504c9c/mcp/index.ts)
 
 ## 项目功能与作用
 
@@ -28,10 +28,10 @@
 
 ## 启动方式
 
-网页与桌面端需要 **Node.js 20.19+ 或 22.12+**（Vite 8 的要求；musicxml-io 自身要求 20.12+）和 npm；**MCP 服务因为使用 `module.registerHooks`（Node.js 22.15.0 / 23.5.0 加入），额外要求 Node.js 22.15+**，本机验证环境为 22.23.4。以下命令在 `Tools/MidiConverter` 目录内执行。
+网页与桌面端需要 **Node.js 20.19+ 或 22.12+**（Vite 8 的要求；musicxml-io 自身要求 20.12+）和 npm；**MCP 服务因为使用 `module.registerHooks`（Node.js 22.15.0 / 23.5.0 加入），额外要求 Node.js 22.15+**，本机验证环境为 22.23.4。以下命令在 `ThirdParty/MidiConverter` 目录内执行。
 
 ```bash
-cd Tools/MidiConverter
+cd ThirdParty/MidiConverter
 npm ci
 ```
 
@@ -62,7 +62,7 @@ npm ci
 
 ## MCP 支持与调用方法
 
-MCP 服务按 `Tools/BehaviorTrees` 的分层方式实现：**纯逻辑核心 → 官方 SDK 工具注册 → esbuild 内存打包的 stdio 启动器**。它让 AI 客户端（Claude Desktop、WorkBuddy、ChatGPT 等）读取、校验、编辑和转换乐谱，并生成可在本地编辑器打开的链接。服务仍然完全本地：不监听端口、不联网、不需要账号。
+MCP 服务按 `ThirdParty/BehaviorTrees` 的分层方式实现：**纯逻辑核心 → 官方 SDK 工具注册 → esbuild 内存打包的 stdio 启动器**。它让 AI 客户端（Claude Desktop、WorkBuddy、ChatGPT 等）读取、校验、编辑和转换乐谱，并生成可在本地编辑器打开的链接。服务仍然完全本地：不监听端口、不联网、不需要账号。
 
 ### 组成与运行
 
@@ -77,7 +77,7 @@ MCP 服务按 `Tools/BehaviorTrees` 的分层方式实现：**纯逻辑核心 �
 服务是**无状态**的：每次调用都在参数里带乐谱，返回新乐谱或数据，不保存会话、不写回用户原文件。运行前不需要启动网页服务，也不需要 `npm run build`。
 
 ```bash
-cd Tools/MidiConverter
+cd ThirdParty/MidiConverter
 npm ci              # 首次需要，安装 MCP SDK 等依赖
 npm run mcp:test    # 7 项端到端自检（当前全部通过）
 npm run mcp         # 由 MCP 客户端拉起；手动运行会等待 stdin 上的 JSON-RPC
@@ -92,7 +92,7 @@ npm run mcp         # 由 MCP 客户端拉起；手动运行会等待 stdin 上�
   "mcpServers": {
     "midiconverter": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/Tools/MidiConverter/mcp/server.mjs"]
+      "args": ["/path/to/AIGameEngine/ThirdParty/MidiConverter/mcp/server.mjs"]
     }
   }
 }
