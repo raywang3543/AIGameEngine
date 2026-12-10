@@ -1,6 +1,6 @@
 # Behavior Trees 行为树编辑器
 
-`Tools/BehaviorTrees` 是行为树的可视化编辑器、命令行工具和 MCP 服务。用它可以为 NPC、敌人和机器人设计决策逻辑，将同一份逻辑交给应用的行为树运行时。当前本地 MCP 包版本为 0.2.0。[项目说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/README.md) · [CLI 和 MCP 包定义](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/package.json)
+`ThirdParty/BehaviorTrees` 是行为树的可视化编辑器、命令行工具和 MCP 服务。用它可以为 NPC、敌人和机器人设计决策逻辑，将同一份逻辑交给应用的行为树运行时。当前本地 MCP 包版本为 0.2.0。[项目说明](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/README.md) · [CLI 和 MCP 包定义](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/packages/cli/package.json)
 
 ## 项目功能与作用
 
@@ -14,9 +14,9 @@
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
-| 本地网页 | `bash Tools/BehaviorTrees/start-service.sh`。默认监听 `127.0.0.1:7007`，打开 `http://127.0.0.1:7007/editor`。脚本可接收一个端口参数，会准备 CLI 包并运行 Vite。 |
-| Electron 桌面 | `bash Tools/BehaviorTrees/start-client.sh`。首次按需安装依赖并构建内置页面。改动网页源码后可在项目根用 `pnpm --filter @behaviortrees/editor-desktop build` 刷新桌面构建。 |
-| CLI | 在 `Tools/BehaviorTrees` 执行 `pnpm install --frozen-lockfile` 与 `pnpm --filter behaviortrees build`，然后运行 `node packages/cli/dist/cli.js --help`。 |
+| 本地网页 | `bash ThirdParty/BehaviorTrees/start-service.sh`。默认监听 `127.0.0.1:7007`，打开 `http://127.0.0.1:7007/editor`。脚本可接收一个端口参数，会准备 CLI 包并运行 Vite。 |
+| Electron 桌面 | `bash ThirdParty/BehaviorTrees/start-client.sh`。首次按需安装依赖并构建内置页面。改动网页源码后可在项目根用 `pnpm --filter @behaviortrees/editor-desktop build` 刷新桌面构建。 |
+| CLI | 在 `ThirdParty/BehaviorTrees` 执行 `pnpm install --frozen-lockfile` 与 `pnpm --filter behaviortrees build`，然后运行 `node packages/cli/dist/cli.js --help`。 |
 
 [网页启动脚本](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/start-client.sh)
 
@@ -30,7 +30,7 @@
 也可以在项目目录用本地 CLI 校验和转换已导出的树。转换示例将结果打印到终端。
 
 ```bash
-cd Tools/BehaviorTrees
+cd ThirdParty/BehaviorTrees
 node packages/cli/dist/cli.js validate packages/examples/trees/enemy-patrol.json --json
 node packages/cli/dist/cli.js convert packages/examples/trees/enemy-patrol.json --to btcpp-v4
 ```
@@ -46,7 +46,7 @@ node packages/cli/dist/cli.js convert packages/examples/trees/enemy-patrol.json 
   "mcpServers": {
     "behaviortrees": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/Tools/BehaviorTrees/mcp/server.mjs"]
+      "args": ["/path/to/AIGameEngine/ThirdParty/BehaviorTrees/mcp/server.mjs"]
     }
   }
 }

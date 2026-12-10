@@ -1,6 +1,6 @@
 # PlinkFX 程序化游戏音效工作台
 
-`Tools/PlinkFX` 用代码配方合成游戏音效，提供 JavaScript 播放库、中文网页工作台、Electron 桌面版、CLI 和 MCP 服务。当前目录版本为 0.3.0，音效目录收录 21 类、274 个音效，包括 UI 点击、拾取、跳跃、脚步和环境循环。项目将内置音效按 CC0 发布，代码采用 MIT。[中文项目说明](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/README.zh-CN.md) · [本地桌面版说明](#启动方式)
+`ThirdParty/PlinkFX` 用代码配方合成游戏音效，提供 JavaScript 播放库、中文网页工作台、Electron 桌面版、CLI 和 MCP 服务。当前目录版本为 0.3.0，音效目录收录 21 类、274 个音效，包括 UI 点击、拾取、跳跃、脚步和环境循环。项目将内置音效按 CC0 发布，代码采用 MIT。[中文项目说明](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/README.zh-CN.md) · [本地桌面版说明](#启动方式)
 
 ## 项目功能与作用
 
@@ -14,9 +14,9 @@
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
-| 本地网页 | `bash Tools/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
-| Electron 桌面 | `bash Tools/PlinkFX/start-client.sh`。macOS 优先打开已有的本机架构应用包，否则构建。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
-| 网页开发 | 在 `Tools/PlinkFX` 内执行 `npm ci`、`npm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
+| 本地网页 | `bash ThirdParty/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
+| Electron 桌面 | `bash ThirdParty/PlinkFX/start-client.sh`。macOS 优先打开已有的本机架构应用包，否则构建。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
+| 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `npm ci`、`npm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
 | CLI 与 MCP | 在项目目录执行 `npm ci`、`npm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
 
 [网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/package.json)
@@ -28,7 +28,7 @@
 3. 需要脚本化时，使用本地 CLI 查询目录、读取配方并渲染。下例假设已运行 `npm run build`。
 
 ```bash
-cd Tools/PlinkFX
+cd ThirdParty/PlinkFX
 node dist/cli.js list pickup
 node dist/cli.js show coin
 node dist/cli.js render coin --variant 0 -o ./coin.wav
@@ -39,14 +39,14 @@ node dist/cli.js measure ./coin.wav --json
 
 ### 接入 MCP 客户端
 
-在 `Tools/PlinkFX` 构建后，通过 stdio 运行 `node dist/cli.js mcp`。工作台仅在需要打开可编辑链接时使用，目录、配方、渲染和测量都由 CLI/MCP 进程处理。下面是支持 `mcpServers` 格式的客户端配置示例，将路径换成实际的绝对路径。
+在 `ThirdParty/PlinkFX` 构建后，通过 stdio 运行 `node dist/cli.js mcp`。工作台仅在需要打开可编辑链接时使用，目录、配方、渲染和测量都由 CLI/MCP 进程处理。下面是支持 `mcpServers` 格式的客户端配置示例，将路径换成实际的绝对路径。
 
 ```json
 {
   "mcpServers": {
     "plinkfx": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/Tools/PlinkFX/dist/cli.js", "mcp"]
+      "args": ["/path/to/AIGameEngine/ThirdParty/PlinkFX/dist/cli.js", "mcp"]
     }
   }
 }
