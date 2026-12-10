@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- GameService can serve HTTP at a LAN address configured at runtime. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

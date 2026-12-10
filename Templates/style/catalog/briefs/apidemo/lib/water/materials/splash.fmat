@@ -1,0 +1,25 @@
+material {
+  name: "DemoLakeSplash",
+  shading_model: unlit,
+  blending: additive,
+  culling: none,
+  depth_layer: 2,
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec2 uv = GetUV0();
+    vec4 color = GetVertexColor();
+    float shape;
+    if (uv.y < 1.5) {
+      float distance_to_ring = (length(uv * 2.0 - 1.0) - 0.80) / 0.085;
+      shape = exp(-distance_to_ring * distance_to_ring);
+    } else {
+      float along = uv.y - 2.0;
+      float across = 1.0 - abs(uv.x * 2.0 - 1.0);
+      shape = across * across * along * along;
+    }
+    material.base_color = vec4(color.rgb * color.a * shape, 1.0);
+    PrepareMaterial(material);
+  }
+}

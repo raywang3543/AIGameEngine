@@ -1,0 +1,47 @@
+material {
+  name: "DemoLakeWater",
+  shading_model: lit,
+  engine_inputs: [ planar_reflection ],
+  parameters: [
+    { type: vec4, name: deep_color, default: [0.004, 0.011, 0.027, 1.0] },
+    { type: float, name: time, default: 0.0 },
+    { type: float, name: streak, default: 0.02 },
+    { type: float, name: wobble, default: 0.003 },
+    { type: float, name: reflectivity, default: 1.1 },
+  ],
+}
+
+fragment {
+  #include <noise.glsl>
+
+  void Surface(inout MaterialInputs material) {
+    vec3 position = GetWorldPosition();
+    float time = material_params.time;
+    // Stretch world-space ripples across the lake and compress them in depth.
+    vec2 ripple_space = position.xz * vec2(0.35, 2.2);
+    float swell = NoiseSimplex2(ripple_space + time * vec2(0.13, 0.43), 2);
+    float detail = NoiseSimplex2(ripple_space * 2.4 + time * vec2(-0.21, 0.84), 7);
+    float ripple = mix(swell, detail, 0.32);
+    float distance_gain = mix(0.65, 1.25, clamp(length(position.xz) / 55.0, 0.0, 1.0));
+
+    vec3 reflected = vec3(0.0);
+    bool has_capture = planar_reflection_info.params.x > 0.5;
+    if (has_capture) {
+      vec4 clip = planar_reflection_info.view_projection * vec4(position, 1.0);
+      if (clip.w > 0.0) {
+        vec2 uv = 0.5 + vec2(0.5, -0.5) * clip.xy / clip.w;
+        uv += vec2(detail * material_params.wobble,
+                   ripple * material_params.streak * distance_gain);
+        reflected = texture(planar_reflection, clamp(uv, 0.001, 0.999)).rgb;
+      }
+    }
+
+    float facing = clamp(GetViewDirection().y, 0.0, 1.0);
+    float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+    material.base_color = material_params.deep_color;
+    material.metallic = 0.0;
+    material.roughness = has_capture ? 1.0 : 0.12;
+    material.emissive = reflected * mix(0.35, 1.0, fresnel) * material_params.reflectivity;
+    PrepareMaterial(material);
+  }
+}

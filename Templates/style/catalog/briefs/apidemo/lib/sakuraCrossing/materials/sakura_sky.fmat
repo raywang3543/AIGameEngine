@@ -1,0 +1,44 @@
+// Port of core/sky.js's dome shader: a three-stop painted gradient with a
+// faint quantized step so it reads as airbrushed background art, and a touch
+// of warmth low in the sky opposite the sun. A procedural cloud layer fills
+// the sky above the single-street scene.
+
+material {
+  name: "SakuraSky",
+  parameters: [
+    { type: vec3, name: top_color, default: [0.31, 0.508881321, 0.822785754] },
+    { type: vec3, name: mid_color, default: [0.658374817, 0.806952258, 0.955973353] },
+    { type: vec3, name: haze_color, default: [1.0, 0.77, 0.69] },
+    { type: float, name: bands, hint: range(2, 64, 1), default: 26.0 },
+  ],
+}
+
+sky {
+  #include <noise.glsl>
+
+  vec3 Sky(vec3 direction) {
+    float h = direction.y;
+    // soft quantisation: mostly smooth, with a faint painted step
+    float t = clamp(h * 1.15 + 0.02, 0.0, 1.0);
+    float q = floor(t * material_params.bands) / material_params.bands;
+    t = mix(t, q, 0.35);
+
+    vec3 col = mix(material_params.haze_color, material_params.mid_color,
+                   smoothstep(0.0, 0.45, t));
+    col = mix(col, material_params.top_color, smoothstep(0.26, 0.92, t));
+
+    // a touch of warmth low in the sky, opposite the sun
+    col = mix(col, material_params.haze_color,
+              (1.0 - smoothstep(-0.05, 0.12, h)) * 0.6);
+    float elevation = max(h, 0.0);
+    vec2 cloud_plane = direction.xz / (elevation + 0.23);
+    float cloud = 0.70 * NoiseSimplex2(cloud_plane * 1.25, 6)
+                + 0.23 * NoiseSimplex2(cloud_plane * 2.9, 19)
+                + 0.07 * NoiseSimplex2(cloud_plane * 7.7, 25);
+    float coverage = smoothstep(0.23, 0.38, cloud)
+                   * smoothstep(0.02, 0.12, elevation);
+    vec3 cloud_color = mix(vec3(0.79, 0.80, 0.89), vec3(1.00, 0.96, 0.91),
+                           smoothstep(0.24, 0.59, cloud));
+    return mix(col, cloud_color, coverage * 0.19);
+  }
+}

@@ -1,0 +1,40 @@
+material {
+  name: "DemoLakeTwilight",
+  parameters: [
+    { type: float, name: daylight, default: 0.0 },
+  ],
+}
+
+sky {
+  vec2 HashCell(vec2 p) {
+    return fract(sin(vec2(dot(p, vec2(127.1, 311.7)),
+                         dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+  }
+
+  vec3 Sky(vec3 direction) {
+    vec3 d = normalize(direction);
+    float elevation = max(d.y, 0.0);
+    if (material_params.daylight > 0.5) {
+      vec3 daylight = mix(vec3(0.62, 0.81, 0.89), vec3(0.045, 0.26, 0.65),
+                          smoothstep(0.0, 0.55, elevation));
+      vec3 sun = normalize(vec3(-0.38, 0.22, 1.0));
+      float sun_dot = max(0.0, dot(d, sun));
+      float disk = smoothstep(0.99969, 0.99976, sun_dot);
+      vec3 glow = vec3(1.0, 0.72, 0.37) * pow(sun_dot, 78.0) * 0.24;
+      return daylight + glow + vec3(2.8, 2.4, 1.7) * disk;
+    }
+
+    vec3 color = mix(vec3(0.13, 0.092, 0.20), vec3(0.005, 0.014, 0.056),
+                     smoothstep(0.0, 0.45, elevation));
+    float halo = pow(max(0.0, dot(d, normalize(vec3(-0.40, 0.10, 1.0)))), 14.0);
+    color += vec3(0.17, 0.061, 0.026) * halo * exp(-7.0 * elevation);
+
+    vec2 grid = vec2(atan(d.x, d.z), asin(clamp(d.y, -1.0, 1.0))) * 73.0;
+    vec2 random = HashCell(floor(grid));
+    float distance_to_star = length(fract(grid) - mix(vec2(0.25), vec2(0.75), random));
+    float star = exp(-210.0 * distance_to_star * distance_to_star);
+    star *= step(0.8, random.x) * smoothstep(0.06, 0.22, elevation);
+    color += vec3(0.57, 0.72, 1.0) * star * mix(0.20, 1.5, random.y);
+    return color;
+  }
+}

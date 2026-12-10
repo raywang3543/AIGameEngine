@@ -1,0 +1,6 @@
+{
+  "InkFragment": {
+    "type": "fragment",
+    "file": "lib/sakuraCrossing/shaders/ink.frag"
+  }
+}
