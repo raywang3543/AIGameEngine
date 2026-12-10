@@ -15,14 +15,6 @@ import 'world.dart';
 // peaks (which top out around y 106) keep headroom for their tree canopies.
 const int kChunkStackY = 7;
 
-// Render-distance bounds for [ChunkStreamer.renderRadius] (and its settings
-// slider), in chunk columns. The floor keeps ground under the player; the
-// ceiling caps the chunk count (radius 30 is ~26k chunk columns) so the
-// slider cannot ask for more than memory and the streamer can reasonably
-// hold.
-const int kMinRenderRadius = 3;
-const int kMaxRenderRadius = 30;
-
 // The spawn ring (in groups) meshed synchronously before the first frame so
 // there is ground underfoot immediately; the rest streams in.
 const int _kInitialGroupRadius = 1;
@@ -83,10 +75,8 @@ class ChunkStreamer {
 
   final ChunkWorkerPool _pool = ChunkWorkerPool();
 
-  // The rendered node per group (so an edit re-meshes just the affected
-  // ones), and its triangle count for the live stats.
+  // One scene node per render group.
   final Map<GroupPos, Node> _nodes = {};
-  final Map<GroupPos, int> _nodeTris = {};
 
   // Streaming state: the player's current chunk column, a distance-sorted queue
   // of groups to load, and the set of groups needing a (re)mesh.
@@ -126,50 +116,11 @@ class ChunkStreamer {
   Material? _waterMaterial;
 
   // Horizontal streaming radii in chunk columns. Groups load while any member
-  // column is within [renderRadius] and unload once every member is two
+  // column is within the render radius and unload once every member is two
   // columns past it (the gap is hysteresis so walking a boundary does not
   // thrash).
-  int _renderRadius = 5;
-  int get _unloadRadius => _renderRadius + 2;
-
-  /// Render distance in chunk columns, clamped to
-  /// [kMinRenderRadius]..[kMaxRenderRadius]. Raising it streams the new ring
-  /// in; lowering it unloads everything past the new radius immediately.
-  int get renderRadius => _renderRadius;
-  set renderRadius(int value) {
-    final clamped = value.clamp(kMinRenderRadius, kMaxRenderRadius);
-    if (clamped == _renderRadius) return;
-    _renderRadius = clamped;
-    final cx = _colX, cz = _colZ;
-    if (cx == null || cz == null) return; // not streaming yet
-    _unloadFar(cx, cz);
-    _enqueueAround(cx, cz);
-  }
-
-  /// Rendered group nodes and loaded chunks, for the stats HUD.
-  int get groupsRendered => _nodes.length;
-  int get chunksLoaded => world.loadedPositions.length;
-  int get triangleCount {
-    var total = 0;
-    for (final t in _nodeTris.values) {
-      total += t;
-    }
-    return total;
-  }
-
-  /// Streaming activity, for the loading stats HUD: groups waiting to be
-  /// scheduled, groups generating or meshing in the pool, and finished meshes
-  /// waiting for their budgeted node build.
-  int get queuedGroups => _loadQueue.length;
-  int get generatingGroups => _pendingGen.length;
-  int get meshingGroups => _pendingMesh.length;
-  int get pendingBuilds => _readyMeshes.length;
-  bool get isStreaming =>
-      _loadQueue.isNotEmpty ||
-      _pendingGen.isNotEmpty ||
-      _pendingMesh.isNotEmpty ||
-      _readyMeshes.isNotEmpty ||
-      _meshDirty.isNotEmpty;
+  static const int _renderRadius = 5;
+  static const int _unloadRadius = _renderRadius + 2;
 
   Future<void> start() => _pool.start();
 
@@ -205,8 +156,6 @@ class ChunkStreamer {
   /// The group covering chunk column (cx, cz). Arithmetic shift floors for
   /// negative coordinates (kGroupSize is 2).
   static GroupPos _groupOfColumn(int cx, int cz) => (x: cx >> 1, z: cz >> 1);
-
-  static GroupPos _groupOfChunk(ChunkPos pos) => _groupOfColumn(pos.x, pos.z);
 
   /// Whether the whole group is loaded. Groups load and unload atomically, so
   /// one member chunk stands in for all of them.
@@ -509,9 +458,7 @@ class ChunkStreamer {
     return true;
   }
 
-  /// Synchronously meshes and installs group [pos] on the main isolate (spawn
-  /// ring and edits). Cancels any in-flight async mesh for it so a late result
-  /// cannot overwrite the fresh geometry.
+  /// Synchronously meshes and installs one group in the spawn ring.
   void _meshSync(GroupPos pos) {
     if (!_groupLoaded(pos)) return;
     // Drop any in-flight async mesh for pos: with no pending entry, a late
@@ -549,28 +496,6 @@ class ChunkStreamer {
     );
   }
 
-  /// Re-meshes the groups covering the given chunks after an edit. The first
-  /// position's group (the edited one) rebuilds synchronously for immediate
-  /// feedback; the neighbor groups a border edit exposes rebuild through the
-  /// worker within a frame or two.
-  void remeshNow(Iterable<ChunkPos> positions) {
-    GroupPos? edited;
-    final rest = <GroupPos>{};
-    for (final pos in positions) {
-      final group = _groupOfChunk(pos);
-      if (edited == null) {
-        edited = group;
-      } else if (group != edited) {
-        rest.add(group);
-      }
-    }
-    if (edited == null) return;
-    _meshSync(edited);
-    for (final group in rest) {
-      if (_groupLoaded(group)) _meshDirty.add(group);
-    }
-  }
-
   void _installNode(GroupPos pos, ChunkMesh mesh) {
     _removeNode(pos);
     _meshed.add(pos); // has a current mesh now (even if it is empty)
@@ -582,14 +507,12 @@ class ChunkStreamer {
       waterMaterial: _waterMaterial,
     );
     _nodes[pos] = node;
-    _nodeTris[pos] = mesh.triangleCount;
     scene.add(node);
   }
 
   void _removeNode(GroupPos pos) {
     final node = _nodes.remove(pos);
     if (node != null) scene.remove(node);
-    _nodeTris.remove(pos);
   }
 
   void dispose() => _pool.dispose();

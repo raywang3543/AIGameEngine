@@ -20,7 +20,7 @@
     "screenshotPath": "moonlightSalvo.png"
   },
   "voxelWoodland": {
-    "description": "基于 Flutter Scene 的体素秋林溪谷。分层噪声生成阶梯地形，按区块合批绘制可见面和植被。河面用平面反射映出两岸树冠，世界坐标波纹扰动倒影，远处树林逐渐隐入雾中。地表细节采样原项目方块图集的泥土贴图。WASD 步行，方向键转向和俯仰。",
+    "description": "沿用 DashCraft 的程序化地形、树木和花草，使用原版方块 PBR 图集及包含波纹、折射、泡沫和屏幕空间反射的水材质。物理天空、云层、阴影、雾、景深和自动曝光使用原场景设置。画面只显示场景，WASD 步行，方向键转向和俯仰。",
     "codePath": "apidemo/lib/voxelWoodland/main.dart",
     "screenshotPath": "voxelWoodland.png"
   }

@@ -2,6 +2,7 @@
 .playwright-cli/
 work-log/
 Tools/Agent/
+Templates/product/
 /project/
 __pycache__/
 *.py[cod]
