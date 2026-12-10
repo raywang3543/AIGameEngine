@@ -33,7 +33,23 @@ engine3d 将 Flutter Scene 的实时三维视图接入 Flutter 应用，管理�
 | 场景、视图和节点 | `Scene`、`SceneGraph`、`SceneView`、`SceneTickCallback`、`Node`。 |
 | 模型、网格及纹理 | `loadScene()`、`releaseScene()`、`Node.fromGlbAsset()`、`Node.fromGlbBytes()`、`Mesh`、`MeshComponent`、`Texture2D`、`loadTexture()`。 |
 | 相机和光照 | `Camera`、`PerspectiveCamera`、`OrthographicCamera`、`DirectionalLight`、`PointLight`、`SpotLight`。 |
+| VegetationStudio 场景光照 | `VegetationSceneLighting.fromJson()`、`loadAsset()`、`applyTo()`、`backgroundColor`。 |
 | 材质和动画 | `Material`、`PhysicallyBasedMaterial`、`UnlitMaterial`、`EnvironmentMap`、`Animation`、`AnimationClip`、`AnimationPlayer`。 |
+
+### VegetationStudio 光照导入
+
+`VegetationSceneLighting` 读取 VegetationStudio「场景组装 → 导出 GLB」附带的 `*.lighting.json`，支持版本 `1` 和 sRGB 输出。把它和对应的 GLB 一起登记为 Flutter assets。[光照导入源码](../../Templates/project/packages/engine3d/lib/src/vegetation_scene_lighting.dart)
+
+| API | 用途 |
+| --- | --- |
+| `VegetationSceneLighting.fromJson(String source)` | 解析 JSON 文本。适用于调用方已经读取文件或从网络获得文本的情况。格式或字段无效时抛出 `FormatException`。 |
+| `VegetationSceneLighting.loadAsset(String assetPath, {AssetBundle? bundle})` | 从 Flutter asset 读取并解析 JSON，返回 `Future<VegetationSceneLighting>`。默认使用 `rootBundle`。 |
+| `lighting.applyTo(Scene scene)` | 在 GPU 初始化后应用主光、补光、半球环境光、曝光、色调映射和主光阴影。重复调用会替换上一次导入的灯光。 |
+| `lighting.backgroundColor` | JSON 中可空的 sRGB 背景色。用 `ColoredBox` 放在透明场景视图后面，保留导出色值。 |
+
+导入时会对齐 GLB 坐标系，将灯色转为线性 RGB，并根据天空色、地面色和半球光方向构建漫反射环境光。`applyTo()` 会替换场景环境光、清除天空盒，并关闭自动曝光。要匹配导出的光照，使用没有额外灯光的场景。
+
+阴影滤波半径和深度偏移会换算为世界单位，阴影范围和软边由 Flutter Scene 的阴影系统计算。原文件的正交阴影视锥、滤波采样和部分阴影强度属于 Three.js 的渲染行为。植被材质和观察相机由 GLB 和应用的场景设置决定。
 
 ## 接入示例
 
@@ -52,6 +68,33 @@ SceneHost create3dHost({
     );
 ```
 
+在 `SceneHost.prepareScene` 中加载 GLB 并应用光照，通过 `viewBuilder` 设置背景色。
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:kinetic_engine_3d/engine_3d.dart';
+
+Future<SceneHost> createVegetationHost(String assetStem) async {
+  final lighting = await VegetationSceneLighting.loadAsset(
+    '$assetStem.lighting.json',
+  );
+  return SceneHost(
+    sceneKey: assetStem,
+    createScene: Scene.new,
+    prepareScene: (scene) async {
+      final model = await Node.fromGlbAsset('$assetStem.glb');
+      if (scene.isDisposed) return;
+      lighting.applyTo(scene);
+      scene.add(model);
+    },
+    viewBuilder: (_, view) {
+      final color = lighting.backgroundColor;
+      return color == null ? view : ColoredBox(color: color, child: view);
+    },
+  );
+}
+```
+
 ## 目录结构图
 
 ```text
@@ -61,6 +104,7 @@ Templates/project/packages/engine3d/
 ├── lib/
 │   ├── engine_3d.dart
 │   └── src/
-│       └── scene_host.dart
+│       ├── scene_host.dart
+│       └── vegetation_scene_lighting.dart
 └── pubspec.yaml
 ```

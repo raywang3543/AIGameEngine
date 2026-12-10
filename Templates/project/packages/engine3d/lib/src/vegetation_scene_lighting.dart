@@ -10,16 +10,12 @@ import 'package:vector_math/vector_math.dart';
 final class VegetationSceneLighting {
   VegetationSceneLighting._({
     required this.backgroundColor,
-    required ToneMappingMode toneMapping,
-    required double exposure,
-    required DirectionalLightComponent Function() keyLight,
-    required DirectionalLightComponent Function() fillLight,
-    required List<Vector3> diffuse,
-  }) : _toneMapping = toneMapping,
-       _exposure = exposure,
-       _keyLight = keyLight,
-       _fillLight = fillLight,
-       _diffuse = diffuse;
+    required this._toneMapping,
+    required this._exposure,
+    required this._keyLight,
+    required this._fillLight,
+    required this._diffuse,
+  });
 
   /// Reads the version 1 Three.js `.lighting.json` companion file.
   ///
@@ -159,7 +155,9 @@ final class VegetationSceneLighting {
       ..addComponent(_fillLight());
     scene.add(lights);
     final previous = _installedLights[scene];
-    previous?.parent?.remove(previous);
+    if (previous != null && identical(previous.parent, scene.root)) {
+      scene.remove(previous);
+    }
     _installedLights[scene] = lights;
 
     scene
