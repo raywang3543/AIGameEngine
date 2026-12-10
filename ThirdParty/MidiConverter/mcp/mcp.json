@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "midiconverter": {
-      "command": "node",
-      "args": ["/Users/ray/projects/AIGameEngine/ThirdParty/MidiConverter/mcp/server.mjs"]
-    }
-  }
-}

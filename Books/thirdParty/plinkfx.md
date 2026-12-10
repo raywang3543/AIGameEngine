@@ -1,12 +1,12 @@
 # PlinkFX 程序化游戏音效工作台
 
-`ThirdParty/PlinkFX` 用代码配方合成游戏音效，提供 JavaScript 播放库、中文网页工作台、Electron 桌面版、CLI 和 MCP 服务。当前目录版本为 0.3.0，音效目录收录 21 类、274 个音效，包括 UI 点击、拾取、跳跃、脚步和环境循环。项目将内置音效按 CC0 发布，代码采用 MIT。[中文项目说明](../../ThirdParty/PlinkFX/README.zh-CN.md) · [本地桌面版说明](#启动方式)
+`Tools/PlinkFX` 用代码配方合成游戏音效，提供 JavaScript 播放库、中文网页工作台、Electron 桌面版、CLI 和 MCP 服务。当前目录版本为 0.3.0，音效目录收录 21 类、274 个音效，包括 UI 点击、拾取、跳跃、脚步和环境循环。项目将内置音效按 CC0 发布，代码采用 MIT。[中文项目说明](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/README.zh-CN.md) · [本地桌面版说明](#启动方式)
 
 ## 项目功能与作用
 
 - **程序化合成。** 音效由 `layers` 配方定义，可编辑波形、频率、包络、滤波和效果。JavaScript 游戏可通过 Web Audio 运行时合成并播放，也可先导出标准素材供 Flutter、Unity、Godot 等引擎使用。
 - **在工作台试听和调音。** 网页和桌面提供分类搜索、波形、四个固定变体与随机变体。可调整音高、时长、明亮度、混响和位深，再导出当前参数及变体对应的 WAV 或 OGG Vorbis。
-- **批量导出与质量检查。** CLI 可导出单个 WAV、整个音效库或音效精灵表，并可测量时长、LUFS、峰值、真峰值、频谱重心和直流偏移。检查工具能提示截尾、削波、响度偏离等问题。[工作台实现](../../ThirdParty/PlinkFX/gallery/main.ts) · [CLI 实现](../../ThirdParty/PlinkFX/src/cli.ts)
+- **批量导出与质量检查。** CLI 可导出单个 WAV、整个音效库或音效精灵表，并可测量时长、LUFS、峰值、真峰值、频谱重心和直流偏移。检查工具能提示截尾、削波、响度偏离等问题。[工作台实现](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/gallery/main.ts) · [CLI 实现](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/cli.ts)
 
 ## 启动方式
 
@@ -14,12 +14,12 @@
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
-| 本地网页 | `bash ThirdParty/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
-| Electron 桌面 | `bash ThirdParty/PlinkFX/start-client.sh`。macOS 优先打开已有的本机架构应用包，否则构建。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
-| 网页开发 | 在 `ThirdParty/PlinkFX` 内执行 `npm ci`、`npm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
+| 本地网页 | `bash Tools/PlinkFX/start-service.sh`。默认监听 `127.0.0.1:7003`，打开 `http://127.0.0.1:7003/`。脚本可接收其他端口，MCP 返回的网页链接仍以 7003 为默认入口。 |
+| Electron 桌面 | `bash Tools/PlinkFX/start-client.sh`。macOS 优先打开已有的本机架构应用包，否则构建。脚本可接收一个带引号的 `plinkfx-workbench://editor/#sound=...` 链接。 |
+| 网页开发 | 在 `Tools/PlinkFX` 内执行 `npm ci`、`npm run gallery:dev`，开发服务器固定监听 `127.0.0.1:7004`。 |
 | CLI 与 MCP | 在项目目录执行 `npm ci`、`npm run build`，生成 `dist/cli.js`。运行 `node dist/cli.js --help` 查看命令。 |
 
-[网页启动脚本](../../ThirdParty/PlinkFX/start-service.sh) · [桌面启动脚本](../../ThirdParty/PlinkFX/start-client.sh) · [构建命令](../../ThirdParty/PlinkFX/package.json)
+[网页启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-service.sh) · [桌面启动脚本](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/start-client.sh) · [构建命令](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/package.json)
 
 ## 使用方法
 
@@ -28,7 +28,7 @@
 3. 需要脚本化时，使用本地 CLI 查询目录、读取配方并渲染。下例假设已运行 `npm run build`。
 
 ```bash
-cd ThirdParty/PlinkFX
+cd Tools/PlinkFX
 node dist/cli.js list pickup
 node dist/cli.js show coin
 node dist/cli.js render coin --variant 0 -o ./coin.wav
@@ -39,14 +39,14 @@ node dist/cli.js measure ./coin.wav --json
 
 ### 接入 MCP 客户端
 
-在 `ThirdParty/PlinkFX` 构建后，通过 stdio 运行 `node dist/cli.js mcp`。工作台仅在需要打开可编辑链接时使用，目录、配方、渲染和测量都由 CLI/MCP 进程处理。下面是支持 `mcpServers` 格式的客户端配置示例，将路径换成实际的绝对路径。
+在 `Tools/PlinkFX` 构建后，通过 stdio 运行 `node dist/cli.js mcp`。工作台仅在需要打开可编辑链接时使用，目录、配方、渲染和测量都由 CLI/MCP 进程处理。下面是支持 `mcpServers` 格式的客户端配置示例，将路径换成实际的绝对路径。
 
 ```json
 {
   "mcpServers": {
     "plinkfx": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/ThirdParty/PlinkFX/dist/cli.js", "mcp"]
+      "args": ["/path/to/AIGameEngine/Tools/PlinkFX/dist/cli.js", "mcp"]
     }
   }
 }
@@ -63,7 +63,7 @@ node dist/cli.js measure ./coin.wav --json
 | `check_sound` | `sound` 或 `wav` 二选一。可选 `category`、`target`、`rate`。 | 检查起止爆音、直流偏移、截尾、削波与响度等问题。合成配方以四个固定变体验收，通过情况见结果的 `ok`。 |
 | `create_editor_link` | 必填 `sound`。可选 `title`、`knobs`、`variant`（0–9999）。 | 返回本地网页 `url` 及桌面 `desktopUrl`。配方、旋钮和变体编码到 `#sound=` 片段，打开即载入。 |
 
-`sound` 可传目录 ID 或带 `layers` 的配方对象。对于自定义文件，应读取内容后把对象交给工具。`knobs` 支持 `pitch`（−12 至 12 半音）、`length`（0.5 至 2 倍）、`tone`（−1 至 1）、`space`（0 至 0.6）、`crush`（3 至 16 位）。相对输出路径以 MCP 服务进程的工作目录为基准。[工具定义](../../ThirdParty/PlinkFX/src/mcp.ts) · [链接与旋钮参数](../../ThirdParty/PlinkFX/src/workbench-link.ts)
+`sound` 可传目录 ID 或带 `layers` 的配方对象。对于自定义文件，应读取内容后把对象交给工具。`knobs` 支持 `pitch`（−12 至 12 半音）、`length`（0.5 至 2 倍）、`tone`（−1 至 1）、`space`（0 至 0.6）、`crush`（3 至 16 位）。相对输出路径以 MCP 服务进程的工作目录为基准。[工具定义](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/mcp.ts) · [链接与旋钮参数](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/src/workbench-link.ts)
 
 ### 调用示例
 
@@ -88,7 +88,7 @@ node dist/cli.js measure ./coin.wav --json
 
 ## 内置音效清单
 
-共 274 个音效，21 个分类。ID 使用目录的 `id` 字段，名字和分类沿用工作台的中文显示，描述保留目录原文。[音效目录](../../ThirdParty/PlinkFX/library/catalog.gen.json) · [工作台中文名称](../../ThirdParty/PlinkFX/gallery/zh-cn.ts)
+共 274 个音效，21 个分类。ID 使用目录的 `id` 字段，名字和分类沿用工作台的中文显示，描述保留目录原文。[音效目录](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/library/catalog.gen.json) · [工作台中文名称](https://github.com/raywang3543/PlinkFX/blob/f7c0878137a8812c10f28d831683351d4368c649/gallery/zh-cn.ts)
 
 | ID | 名字 | 分类 | 描述 |
 | --- | --- | --- | --- |
