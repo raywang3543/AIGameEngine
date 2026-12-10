@@ -19,6 +19,8 @@ AIGameEngine 是一个用 AI Agent 协作制作游戏的项目。你可以从一
 
 首次克隆时使用 `git clone --recurse-submodules <仓库地址>`。已有工作区可在拉取后运行 `git submodule update --init --recursive`，将配套工具检出到 `ThirdParty/`。访问私有工具仓库需要相应的读取权限。各工具的启动和 MCP 配置说明见 [配套工具文档](Books/thirdParty/)。
 
+从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。从拆仓前的版本升级时，如果初始化提示某个 `ThirdParty/<项目名>` 目录非空，先将该目录移到仓库外备份，再重试初始化。
+
 ### 创建新游戏
 
 直接描述你想做的游戏。可以先说主题、玩家要做的事，以及你已经想好的操作方式或画面风格。
