@@ -11,15 +11,35 @@ AIGameEngine 是一个用 AI Agent 协作制作游戏的项目。你可以从一
 - **在原作基础上重做。** 可以沿用原作的核心玩法，只调整关卡、难度、操作或美术，也可以重新设计玩法。重做从原作的副本开始，新版本作为独立作品发布，原作仍可游玩。
 - **浏览和游玩已发布的作品。** 游戏库集中展示已发布的游戏，可以按名称搜索、按 2D 或 3D 分类，从浏览器或客户端进入游玩。有归档的作品也可以从游戏库发起重做。
 
+## 克隆完整项目
+
+主仓库和四个工具仓库均已公开，可以直接用 HTTPS 克隆。
+
+### 首次克隆
+
+```bash
+git clone --recurse-submodules https://github.com/raywang3543/AIGameEngine.git
+cd AIGameEngine
+git submodule status --recursive
+```
+
+这会把 BehaviorTrees、MidiConverter、PlinkFX 和 VegetationStudio 检出到 `ThirdParty/`，使用主仓库锁定的提交。最后一条命令会列出四个子模块及当前检出的提交。
+
+### 已克隆主仓库
+
+如果已经用普通 `git clone` 下载主仓库，在 `AIGameEngine` 目录中运行：
+
+```bash
+git submodule update --init --recursive
+```
+
+以后拉取主仓库的新版本后，再运行同一条命令来同步子模块版本。各工具的依赖、启动命令和 MCP 配置见 [配套工具文档](Books/thirdParty/)。
+
+从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果从拆仓前的版本升级，先运行 `git pull --no-recurse-submodules`。在首次初始化子模块前，将仍含本地配置或构建产物的旧工具目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
+
 ## 如何使用
 
 在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将 `AIGameEngine` 文件夹设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
-
-### 获取配套工具
-
-首次克隆时使用 `git clone --recurse-submodules <仓库地址>`。已有工作区可在拉取后运行 `git submodule update --init --recursive`，将配套工具检出到 `ThirdParty/`。访问私有工具仓库需要相应的读取权限。各工具的启动和 MCP 配置说明见 [配套工具文档](Books/thirdParty/)。
-
-从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果从拆仓前的版本升级，先运行 `git pull --no-recurse-submodules`。在首次初始化子模块前，将仍含本地配置或构建产物的旧工具目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
 
 ### 创建新游戏
 
