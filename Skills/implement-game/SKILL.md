@@ -1,11 +1,11 @@
 ---
 name: implement-game
-description: 按 AIGameEngine 已有的 game-design、manifest 和专项计划实现可玩的 Flutter Web 游戏，从复制插件、制作并接入配置和资源到完成开发和验收。用于「实现游戏」「按计划开发游戏」或继续实现已策划的游戏。
+description: 按 SakuraGame 已有的 game-design、manifest 和专项计划实现可玩的 Flutter Web 游戏，从复制插件、制作并接入配置和资源到完成开发和验收。用于「实现游戏」「按计划开发游戏」或继续实现已策划的游戏。
 ---
 
 # 实现游戏
 
-在 AIGameEngine 工作区执行。按以下 1–10 步完成现有计划，确认每步的产物可接入后再推进。按计划保留已确认的需求和验收门槛。新增的复制、生成、转换和校验脚本一律用 Python，可直接调用 Flutter、Dart 和 MCP 工具。游戏运行时代码及程序化资产按工程约定使用 Dart。
+在 SakuraGame 工作区执行。按以下 1–10 步完成现有计划，确认每步的产物可接入后再推进。按计划保留已确认的需求和验收门槛。新增的复制、生成、转换和校验脚本一律用 Python，可直接调用 Flutter、Dart 和 MCP 工具。游戏运行时代码及程序化资产按工程约定使用 Dart。
 
 下文的计划文件统一从 `project/plans/` 读取。
 

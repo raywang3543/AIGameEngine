@@ -55,9 +55,9 @@ MCP 操作的是 Electron 里的当前工作台。先用桌面入口启动工作
     "vegetation-studio": {
       "command": "node",
       "args": [
-        "/path/to/AIGameEngine/ThirdParty/VegetationStudio/mcp/server.mjs",
+        "/path/to/SakuraGame/ThirdParty/VegetationStudio/mcp/server.mjs",
         "--token-file",
-        "/path/to/AIGameEngine/ThirdParty/VegetationStudio/.vegetation_studio_mcp.json",
+        "/path/to/SakuraGame/ThirdParty/VegetationStudio/.vegetation_studio_mcp.json",
         "--no-autolaunch"
       ]
     }

@@ -1,6 +1,6 @@
-# AIGameEngine
+# SakuraGame
 
-AIGameEngine 是一个用 AI Agent 协作制作游戏的项目。你可以从一句玩法构想开始，做出能在浏览器里游玩的 2D 或 3D 游戏，也可以从游戏库里选一款已发布的作品，在原作的基础上制作新版本。
+SakuraGame 是一个用 AI Agent 协作制作游戏的项目。你可以从一句玩法构想开始，做出能在浏览器里游玩的 2D 或 3D 游戏，也可以从游戏库里选一款已发布的作品，在原作的基础上制作新版本。
 
 ![GameService 游戏库首页，尚未发布游戏时的界面](GameService/docs/game-library.png)
 
@@ -18,8 +18,8 @@ AIGameEngine 是一个用 AI Agent 协作制作游戏的项目。你可以从一
 ### 首次克隆
 
 ```bash
-git clone --recurse-submodules https://github.com/raywang3543/AIGameEngine.git
-cd AIGameEngine
+git clone --recurse-submodules https://github.com/raywang3543/SakuraGame.git
+cd SakuraGame
 git submodule status --recursive
 ```
 
@@ -27,7 +27,7 @@ git submodule status --recursive
 
 ### 已克隆主仓库
 
-如果已经用普通 `git clone` 下载主仓库，在 `AIGameEngine` 目录中运行：
+如果已经用普通 `git clone` 下载主仓库，在仓库根目录运行：
 
 ```bash
 git submodule update --init --recursive
@@ -39,7 +39,7 @@ git submodule update --init --recursive
 
 ## 如何使用
 
-在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将 `AIGameEngine` 文件夹设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
+在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将仓库根目录设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
 
 ### 创建新游戏
 

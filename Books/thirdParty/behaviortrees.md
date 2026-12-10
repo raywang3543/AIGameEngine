@@ -10,7 +10,7 @@
 
 ## 启动方式
 
-现代编辑器和当前本地启动脚本使用 **Node.js 24.x** 与 pnpm。以下命令从 AIGameEngine 仓库根目录执行。
+现代编辑器和当前本地启动脚本使用 **Node.js 24.x** 与 pnpm。以下命令从 SakuraGame 仓库根目录执行。
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
@@ -25,7 +25,7 @@
 1. 在编辑器打开一个案例或新建项目。拖入 `Priority` 或 `Sequence` 组织子节点，用条件节点读取游戏状态，再接动作节点。组合节点按连线定义的子节点顺序执行。
 2. 在节点库声明并使用游戏专属节点。例如为巡逻设计自定义条件 `IsEnemyVisible` 和动作 `Patrol`。节点名称应与游戏运行时的注册名称一致。
 3. 选 **Export → Export Current Tree → JSON → Download** 导出单树。需要同时保存多棵树时使用 **Export Project**。已有 JSON 或 XML 可用 **Import** 粘贴或选文件导入。
-4. 在 AIGameEngine 的 Flutter 游戏中，可将导出 JSON 放到 GameConfig 的资源目录，登记 Flutter 资产后用 `Behavior3TreeDefinition.load()` 读取。调用 `instantiate(customNodes: ...)` 为每个角色构造独立实例，再由宿主循环调用 `tick()`。[编辑器操作入口](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/apps/editor/src/components/layouts/editor-layout.tsx) · [GameAI 运行时](../../Templates/project/packages/GameAI/lib/src/behavior3_tree.dart)
+4. 在 SakuraGame 的 Flutter 游戏中，可将导出 JSON 放到 GameConfig 的资源目录，登记 Flutter 资产后用 `Behavior3TreeDefinition.load()` 读取。调用 `instantiate(customNodes: ...)` 为每个角色构造独立实例，再由宿主循环调用 `tick()`。[编辑器操作入口](https://github.com/raywang3543/BehaviorTrees/blob/99834639703f5b996f411aa43f99c530ba5a55cf/apps/editor/src/components/layouts/editor-layout.tsx) · [GameAI 运行时](../../Templates/project/packages/GameAI/lib/src/behavior3_tree.dart)
 
 也可以在项目目录用本地 CLI 校验和转换已导出的树。转换示例将结果打印到终端。
 
@@ -46,7 +46,7 @@ node packages/cli/dist/cli.js convert packages/examples/trees/enemy-patrol.json 
   "mcpServers": {
     "behaviortrees": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/ThirdParty/BehaviorTrees/mcp/server.mjs"]
+      "args": ["/path/to/SakuraGame/ThirdParty/BehaviorTrees/mcp/server.mjs"]
     }
   }
 }

@@ -57,7 +57,7 @@ async function serveAsset(root, pathname, req, res) {
       'Content-Length': bytes.length,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
-      ...(real.endsWith('.zip') ? { 'Content-Disposition': 'attachment; filename="aigameengine-icons.zip"' } : {}),
+      ...(real.endsWith('.zip') ? { 'Content-Disposition': 'attachment; filename="sakuragame-icons.zip"' } : {}),
     });
     res.end(req.method === 'HEAD' ? undefined : bytes);
   } catch (error) {

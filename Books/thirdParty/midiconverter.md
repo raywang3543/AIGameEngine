@@ -92,7 +92,7 @@ npm run mcp         # 由 MCP 客户端拉起；手动运行会等待 stdin 上�
   "mcpServers": {
     "midiconverter": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/ThirdParty/MidiConverter/mcp/server.mjs"]
+      "args": ["/path/to/SakuraGame/ThirdParty/MidiConverter/mcp/server.mjs"]
     }
   }
 }

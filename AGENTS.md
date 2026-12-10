@@ -1,4 +1,4 @@
-# AIGameEngine 项目协作指南
+# SakuraGame 项目协作指南
 
 ## 通用约定
 

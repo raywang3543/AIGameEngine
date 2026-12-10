@@ -10,7 +10,7 @@
 
 ## 启动方式
 
-从源码构建工作台使用 **Node.js 22.12+** 和 npm。以下命令从 AIGameEngine 仓库根目录执行。
+从源码构建工作台使用 **Node.js 22.12+** 和 npm。以下命令从 SakuraGame 仓库根目录执行。
 
 | 入口 | 命令与访问方式 |
 | --- | --- |
@@ -24,7 +24,7 @@
 ## 使用方法
 
 1. 在中文工作台搜索或按类别选择音效，点击试听。选择固定或随机变体，再调音高和时长等参数，查看波形并试听调整结果。
-2. 点击 **导出 WAV** 或 **导出 OGG**。工作台以 48 kHz 合成当前音效。要接入 AIGameEngine 的 GameAudio，可将导出的 WAV 放进工作工程的 `GameAsset/assets/shared/audio/`，登记为 Flutter 资产后用 `SoundCue` 播放。 [GameAudio 的接入接口](../../Templates/project/packages/GameAudio/README.md)
+2. 点击 **导出 WAV** 或 **导出 OGG**。工作台以 48 kHz 合成当前音效。要接入 SakuraGame 的 GameAudio，可将导出的 WAV 放进工作工程的 `GameAsset/assets/shared/audio/`，登记为 Flutter 资产后用 `SoundCue` 播放。 [GameAudio 的接入接口](../../Templates/project/packages/GameAudio/README.md)
 3. 需要脚本化时，使用本地 CLI 查询目录、读取配方并渲染。下例假设已运行 `npm run build`。
 
 ```bash
@@ -46,7 +46,7 @@ node dist/cli.js measure ./coin.wav --json
   "mcpServers": {
     "plinkfx": {
       "command": "node",
-      "args": ["/path/to/AIGameEngine/ThirdParty/PlinkFX/dist/cli.js", "mcp"]
+      "args": ["/path/to/SakuraGame/ThirdParty/PlinkFX/dist/cli.js", "mcp"]
     }
   }
 }

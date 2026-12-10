@@ -92,7 +92,7 @@ test('icons, favicons, local fonts and ZIP downloads have correct responses', as
     assert.ok((await response.arrayBuffer()).byteLength > 0);
   }
   const zip = await fetch(f.url + '/_portal/icons.zip');
-  assert.match(zip.headers.get('content-disposition'), /attachment/);
+  assert.equal(zip.headers.get('content-disposition'), 'attachment; filename="sakuragame-icons.zip"');
 });
 
 test('hidden files, encoded traversal and missing assets return 404', async t => {
