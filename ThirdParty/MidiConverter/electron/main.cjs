@@ -1,4 +1,4 @@
-// MidiConverter 桌面客户端：Electron 外壳 + 自定义协议加载构建产物。
+// 桌面客户端：Electron 外壳 + 自定义协议加载构建产物。
 // - 默认：注册 midi-converter:// 协议，直接读取 dist/，不占用端口，也不依赖 Web 服务。
 // - 开发：设置 ELECTRON_DEV_URL 后改为加载 Vite 开发服务器（热更新）。
 const { app, BrowserWindow, Menu, net, protocol, session, shell } = require("electron");
@@ -91,10 +91,12 @@ function showWindow(sharedUrl) {
       height: 880,
       minWidth: 760,
       minHeight: 600,
-      title: "MidiConverter",
+      title: "",
       backgroundColor: "#0e1117",
       webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
+    window.setTitle("");
+    window.on("page-title-updated", (event) => event.preventDefault());
     window.on("closed", () => {
       window = undefined;
     });
@@ -114,7 +116,7 @@ function showWindow(sharedUrl) {
   const target = sharedUrl || (DEV_URL ? `${DEV_URL}/` : APP_URL);
   if (window.webContents.getURL() !== target) {
     void window.loadURL(target).catch((error) => {
-      if (error.code !== "ERR_ABORTED") console.error("打开 MidiConverter 失败", error);
+      if (error.code !== "ERR_ABORTED") console.error("打开转换工具失败", error);
     });
   }
   if (window.isMinimized()) window.restore();
@@ -144,7 +146,7 @@ if (!app.requestSingleInstanceLock()) {
       Menu.setApplicationMenu(
         Menu.buildFromTemplate([
           {
-            label: "MidiConverter",
+            label: "应用",
             submenu: [
               { role: "about", label: "关于" },
               { type: "separator" },

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-  printf '用法：%s [端口]\n启动本地 MidiConverter 网页服务，默认端口为 7002。\n' "$0"
+  printf '用法：%s [端口]\n启动本地乐谱转换服务，默认端口为 7002。\n' "$0"
   exit 0
 fi
 
@@ -17,8 +17,8 @@ url="http://127.0.0.1:$port/"
 
 if command -v curl >/dev/null &&
    page="$(curl --noproxy '*' --fail --silent --max-time 2 "$url")" &&
-   [[ "$page" == *'<title>MidiConverter · 乐谱转 MIDI</title>'* && "$page" == *'id="dropzone"'* ]]; then
-  printf 'MidiConverter 网页服务已运行：%s\n' "$url"
+   [[ "$page" == *'id="dropzone"'* && "$page" == *'id="fileInput"'* && "$page" == *'id="downloadBtn"'* ]]; then
+  printf '乐谱转换服务已运行：%s\n' "$url"
   exit 0
 fi
 
@@ -39,5 +39,5 @@ elif [[ -n "$(find src index.html vite.config.ts -newer dist/index.html -print -
   npm run build
 fi
 
-printf '正在启动 MidiConverter 网页服务：%s\n' "$url"
+printf '正在启动乐谱转换服务：%s\n' "$url"
 exec ./node_modules/.bin/vite preview --host 127.0.0.1 --port "$port" --strictPort

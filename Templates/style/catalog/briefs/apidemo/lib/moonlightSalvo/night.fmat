@@ -1,0 +1,139 @@
+material {
+  name: "MoonlightSalvoNight",
+  shading_model: unlit,
+  blending: opaque,
+  culling: none,
+  parameters: [
+    { type: float, name: phase, default: 0.0 },
+    { type: vec4, name: flash, default: [0, 0, 0, 0] },
+  ],
+}
+
+fragment {
+#include <noise.glsl>
+
+  float Hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  vec3 Stars(vec2 p, float phase) {
+    vec2 grid = p * 5.9;
+    vec2 id = floor(grid);
+    float seed = Hash(id);
+    vec2 offset = vec2(Hash(id + 5.2), Hash(id + 9.8)) * 0.66 + 0.17;
+    float size = mix(0.014, 0.085, pow(Hash(id + 24.0), 5.0));
+    float dist = length(fract(grid) - offset);
+    float speck = exp(-pow(dist / size, 2.0));
+    float glow = exp(-pow(dist / (size * 2.0), 2.0)) * pow(seed, 10.0) * 0.25;
+    float twinkle = 0.76 + 0.24 * cos(phase * 3.0 + seed * 71.0);
+    return mix(vec3(0.29, 0.57, 1.0), vec3(1.0, 0.73, 0.46), seed) * (speck * seed * 0.83 + glow) * twinkle;
+  }
+
+  float CraterField(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 uv = fract(p);
+    float shade = 0.0;
+    for (int y = -1; y <= 1; ++y) {
+      for (int x = -1; x <= 1; ++x) {
+        vec2 off = vec2(float(x), float(y));
+        vec2 id = cell + off;
+        vec2 center = 0.20 + vec2(Hash(id), Hash(id + 42.0)) * 0.6;
+        vec2 d = uv - (off + center);
+        float radius = 0.11 + 0.29 * pow(Hash(id + 2.0), 2.7);
+        float r = length(d) / radius;
+        float raised = exp(-pow((r - 0.92) * 6.0, 2.0));
+        float floorMask = 1.0 - smoothstep(0.57, 0.87, r);
+        float tilt = clamp(dot(d / radius, vec2(-0.37, 0.93)), -1.0, 1.0);
+        shade += raised * (0.08 + 0.23 * tilt) - floorMask * (0.16 + 0.1 * tilt);
+      }
+    }
+    return shade;
+  }
+
+  vec3 Moon(vec3 sky, vec2 p) {
+    vec2 q = (p - vec2(0.35, 2.23)) / 1.39;
+    float r = length(q);
+    float exterior = max(r - 1.0, 0.0);
+    sky += vec3(0.09, 0.25, 0.37) * exp(-exterior * 5.9) * 0.29;
+    if (r > 1.01) return sky;
+    vec3 N = vec3(q, sqrt(max(0.0, 1.0 - r * r)));
+    vec3 sun = normalize(vec3(-0.46, 0.39, 0.9));
+    float day = smoothstep(-0.27, 0.68, dot(N, sun));
+    float maria = NoiseFbm3(N * 2.3 + vec3(1.2, 0.7, 0.2), 5, 4, 2.05, 0.52) * 0.5 + 0.5;
+    float patches = smoothstep(0.39, 0.63, maria);
+    float fine = NoiseSimplex3(N * 52.0, 13);
+    vec2 craterUv = q * vec2(1.0, 1.02) + N.z * vec2(0.13, -0.07);
+    float craters = CraterField(craterUv * 7.4) * 0.52 + CraterField(craterUv * 16.0) * 0.28;
+    float albedo = 0.89 - patches * 0.30 + craters + fine * 0.071;
+    vec3 stone = mix(vec3(0.26, 0.39, 0.52), vec3(0.97, 0.90, 0.76), day);
+    stone *= albedo * (0.45 + 0.55 * pow(N.z, 0.42));
+    stone += vec3(0.51, 0.75, 0.84) * pow(r, 18.0) * (0.1 + day * 0.19);
+    return mix(sky, stone, 1.0 - smoothstep(0.992, 1.009, r));
+  }
+
+  vec3 Curtain(vec2 p, float phase, float layer) {
+    float bend = p.x * (0.52 + 0.16 * layer);
+    float hem = 0.94 + 0.19 * p.x + layer * 0.54
+      + sin(bend + layer * 1.3 + sin(phase) * 0.37) * (0.61 - 0.14 * layer)
+      + cos(p.x * 1.05 - layer * 1.9 + cos(phase * 2.0) * 0.23) * 0.27;
+    float h = p.y - hem;
+    float sampleX = p.x * 2.6 + sin(p.x * 0.62 + phase) * 1.15 + layer * 17.0;
+    float filaments = NoiseSimplex2(vec2(sampleX * 7.0, sin(phase) * 0.83 + h * 0.35), 3) * 0.5 + 0.5;
+    float strands = pow(filaments, 3.0);
+    float density = NoiseSimplex2(vec2(sampleX * 0.56, cos(phase + layer) * 0.59), 8) * 0.5 + 0.5;
+    float vertical = smoothstep(-0.18, 0.05, h) * exp(-max(0.0, h) * (0.78 + 0.31 * layer));
+    float hemLight = exp(-pow((h - 0.10) * (6.0 + 1.7 * layer), 2.0));
+    float edgeFade = smoothstep(-8.4, -6.4, p.x) * (1.0 - smoothstep(5.5, 8.4, p.x));
+    float veil = (vertical * (0.11 + 0.55 * strands) + hemLight * (0.15 + 0.41 * strands)) * (0.31 + density * 0.72) * edgeFade;
+    vec3 green = mix(vec3(0.022, 0.98, 0.56), vec3(0.047, 0.47, 0.84), layer * 0.38);
+    vec3 tips = mix(vec3(0.08, 0.25, 0.75), vec3(0.42, 0.11, 0.74), layer * 0.47);
+    vec3 tint = mix(green, tips, smoothstep(0.13, 1.52, h));
+    return tint * veil * (1.0 - layer * 0.19);
+  }
+
+  float RoundedBox(vec2 p, vec2 size, float radius) {
+    vec2 q = abs(p) - size + radius;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+  }
+
+  vec3 LowerStage(vec3 sky, vec2 p) {
+    float farRidge = -3.71 + 0.29 * sin(p.x * 0.69) + 0.22 * NoiseSimplex2(p * vec2(0.64, 0.0), 15);
+    float nearRidge = -4.52 + 0.22 * cos(p.x * 0.65 + 1.5) + 0.37 * NoiseSimplex2(p * vec2(0.51, 0.0), 6);
+    sky = mix(sky, vec3(0.012, 0.026, 0.056), 1.0 - smoothstep(farRidge - 0.03, farRidge + 0.04, p.y));
+    sky = mix(sky, vec3(0.005, 0.009, 0.025), 1.0 - smoothstep(nearRidge - 0.025, nearRidge + 0.035, p.y));
+    vec2 engine = p - vec2(0.0, -3.24);
+    float caseMask = 1.0 - smoothstep(-0.015, 0.01, RoundedBox(engine, vec2(1.07, 0.25), 0.14));
+    float bodyGlow = exp(-pow(engine.y * 5.4, 2.0)) * exp(-pow(engine.x * 0.91, 2.0));
+    sky += vec3(0.13, 0.055, 0.030) * bodyGlow;
+    vec3 metal = mix(vec3(0.060, 0.080, 0.13), vec3(0.29, 0.51, 0.57), smoothstep(0.01, 0.24, engine.y));
+    sky = mix(sky, metal, caseMask);
+    float slot = 1.0 - smoothstep(-0.013, 0.010, RoundedBox(engine, vec2(0.68, 0.040), 0.025));
+    sky = mix(sky, vec3(0.017, 0.038, 0.06), slot);
+    float pilot = 1.0 - smoothstep(0.017, 0.039, length(vec2(abs(engine.x) - 0.29, engine.y)));
+    sky += vec3(0.16, 0.69, 0.83) * pilot;
+    vec2 outlet = vec2(abs(p.x) - 0.60, p.y + 3.53);
+    float sleeve = 1.0 - smoothstep(-0.012, 0.012, RoundedBox(outlet, vec2(0.18, 0.13), 0.026));
+    sky = mix(sky, vec3(0.23, 0.29, 0.33), sleeve);
+    float hotLip = (1.0 - smoothstep(-0.008, 0.012, RoundedBox(outlet + vec2(0.0, 0.10), vec2(0.14, 0.029), 0.018)));
+    sky += vec3(1.3, 0.45, 0.08) * hotLip;
+    return sky;
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec2 p = GetWorldPosition().xy;
+    float phase = material_params.phase;
+    float horizon = exp(-pow((p.y + 0.9) * 0.25, 2.0));
+    vec3 color = vec3(0.0032, 0.006, 0.019) + vec3(0.014, 0.034, 0.066) * horizon;
+    float haze = NoiseFbm2(p * vec2(0.32, 0.66) + vec2(sin(phase) * 0.28, 0.0), 3, 4, 2.0, 0.55) * 0.5 + 0.5;
+    color += vec3(0.019, 0.037, 0.080) * pow(haze, 3.0) * horizon;
+    color += Stars(p, phase) * (0.42 + 0.58 * smoothstep(-2.0, 3.5, p.y));
+    color = Moon(color, p);
+    vec3 aurora = Curtain(p, phase, 0.0) + Curtain(p, phase, 1.0) * 0.71 + Curtain(p, phase, 2.0) * 0.31;
+    color += aurora;
+    color += material_params.flash.rgb * vec3(0.04, 0.059, 0.085) * horizon;
+    color = LowerStage(color, p);
+    color *= 1.0 - 0.23 * smoothstep(4.0, 10.0, length(p));
+    material.base_color = vec4(color, 1.0);
+    PrepareMaterial(material);
+  }
+}

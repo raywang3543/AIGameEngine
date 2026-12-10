@@ -26,24 +26,25 @@ function el<T extends Element>(id: string): T {
   return node as unknown as T
 }
 
-const infoCard = el<HTMLElement>('infoCard')
+const sourceArea = el<HTMLElement>('sourceArea')
+const fileBar = el<HTMLElement>('fileBar')
 const playerCard = el<HTMLElement>('playerCard')
-const dropzone = el<HTMLElement>('dropzone')
+const dropzone = el<HTMLButtonElement>('dropzone')
 const fileInput = el<HTMLInputElement>('fileInput')
 const errorMsg = el<HTMLElement>('errorMsg')
 const validationMsg = el<HTMLElement>('validationMsg')
+const validationWarning = el<HTMLElement>('validationWarning')
 const changeBtn = el<HTMLButtonElement>('changeBtn')
 
-const infoTitle = el<HTMLElement>('infoTitle')
+const scoreTitle = el<HTMLElement>('scoreTitle')
+const fileName = el<HTMLElement>('fileName')
 const infoParts = el<HTMLElement>('infoParts')
 const infoMeasures = el<HTMLElement>('infoMeasures')
 const infoNotes = el<HTMLElement>('infoNotes')
-const infoDuration = el<HTMLElement>('infoDuration')
 const infoFormat = el<HTMLElement>('infoFormat')
 
 const baseCanvas = el<HTMLCanvasElement>('rollBase')
 const playCanvas = el<HTMLCanvasElement>('rollPlay')
-const rollEmpty = el<HTMLElement>('rollEmpty')
 const playBtn = el<HTMLButtonElement>('playBtn')
 const playIcon = el<SVGElement>('playIcon')
 const stopBtn = el<HTMLButtonElement>('stopBtn')
@@ -53,12 +54,11 @@ const timeTotal = el<HTMLElement>('timeTotal')
 const rateSelect = el<HTMLSelectElement>('rateSelect')
 const timbreSelect = el<HTMLSelectElement>('timbreSelect')
 const volumeEl = el<HTMLInputElement>('volume')
-const exportMeta = el<HTMLElement>('exportMeta')
 const downloadBtn = el<HTMLButtonElement>('downloadBtn')
 const downloadScoreBtn = el<HTMLButtonElement>('downloadScoreBtn')
 
 // ---- Editor DOM ----
-const editorCard = el<HTMLElement>('editorCard')
+const advancedTools = el<HTMLDetailsElement>('advancedTools')
 const editPart = el<HTMLSelectElement>('editPart')
 const editMeasure = el<HTMLSelectElement>('editMeasure')
 const editNote = el<HTMLSelectElement>('editNote')
@@ -86,8 +86,8 @@ let durationSec = 0
 // 校验存在 error 时为 true：仍可试听，但禁止下载，避免导出与原谱不一致的 MIDI
 let exportBlocked = false
 // 编辑状态
-let dirty = false
 let undoStack: Score[] = []
+let editStatusTimer = 0
 
 let synth: Tone.PolySynth<Tone.Synth> | null = null
 let drum: Tone.MembraneSynth | null = null
@@ -156,10 +156,17 @@ async function parseFile(file: File): Promise<ParsedScore> {
 
 // ---- Editor helpers ----
 function setEditStatus(message: string, kind: 'ok' | 'err' | 'warn') {
+  window.clearTimeout(editStatusTimer)
   editStatus.textContent = message
   editStatus.className = `edit-status ${kind}`
   editStatus.hidden = false
-  window.setTimeout(() => { editStatus.hidden = true }, 6000)
+  editStatusTimer = window.setTimeout(() => { editStatus.hidden = true }, 6000)
+}
+
+function syncEditActions() {
+  const dirty = undoStack.length > 0
+  saveBtn.disabled = !dirty
+  editDirty.hidden = !dirty
 }
 
 function currentPitch() {
@@ -312,16 +319,11 @@ function refreshOpAvailability(ctx: OpContext) {
 
 function renderEditorGroups() {
   editGroups.innerHTML = ''
-  OP_GROUPS.forEach((group, gi) => {
+  for (const group of OP_GROUPS) {
     const details = document.createElement('details')
     details.className = 'edit-group'
-    if (gi === 0) details.open = true
     const summary = document.createElement('summary')
     summary.textContent = group.title
-    const count = document.createElement('span')
-    count.className = 'group-count'
-    count.textContent = `${group.ops.length} 项`
-    summary.appendChild(count)
     details.appendChild(summary)
 
     const list = document.createElement('div')
@@ -329,7 +331,7 @@ function renderEditorGroups() {
     for (const op of group.ops) list.appendChild(renderOpRow(op))
     details.appendChild(list)
     editGroups.appendChild(details)
-  })
+  }
 }
 
 function renderOpRow(op: OpDef): HTMLElement {
@@ -353,6 +355,7 @@ function renderOpRow(op: OpDef): HTMLElement {
   run.type = 'button'
   run.className = 'op-run'
   run.textContent = '执行'
+  run.setAttribute('aria-label', op.label)
   run.dataset.run = op.id
   if (op.needs) run.dataset.needs = op.needs
   row.appendChild(run)
@@ -432,11 +435,7 @@ function applyEdit(opId: string, values: Record<string, unknown>) {
 
   undoStack.push(score)
   score = result.score
-  dirty = true
-  editDirty.textContent = '有未保存的修改'
-  editDirty.className = 'edit-dirty dirty'
-  downloadScoreBtn.disabled = false
-  saveBtn.disabled = false
+  syncEditActions()
 
   const opLabel = op.label
   refreshDerived()
@@ -457,30 +456,26 @@ function refreshDerived() {
   const isEmpty = notes === 0
   exportBlocked = hasErrors || isEmpty
 
-  infoTitle.textContent = safeTitle(score)
-  infoParts.textContent = `${parts} 个`
-  infoMeasures.textContent = `${measures} 小节`
-  infoNotes.textContent = `${notes} 个`
-  infoFormat.textContent = sourceFormat === 'abc' ? 'ABC notation' : sourceFormat === 'mxl' ? 'MusicXML (.mxl 压缩)' : 'MusicXML (.xml)'
+  const title = score.metadata.workTitle || score.metadata.movementTitle || sourceName
+  scoreTitle.textContent = scoreTitle.title = title
+  fileName.textContent = fileName.title = sourceName
+  fileName.hidden = sourceName === title
+  infoParts.textContent = String(parts)
+  infoMeasures.textContent = String(measures)
+  infoNotes.textContent = String(notes)
 
-  if (hasErrors) {
-    validationMsg.textContent = `校验发现 ${result.errors.length} 处错误，已停止导出：${result.errors[0].message}${result.errors.length > 1 ? ' …' : ''}`
-    validationMsg.className = 'validation err'
-    validationMsg.hidden = false
-  } else if (isEmpty) {
-    validationMsg.textContent = '乐谱中没有任何音符，已停止导出。'
-    validationMsg.className = 'validation err'
-    validationMsg.hidden = false
-  } else if (result.warnings.length > 0) {
-    validationMsg.textContent = `可正常转换，但有 ${result.warnings.length} 条提示：${result.warnings[0].message}${result.warnings.length > 1 ? ' …' : ''}`
-    validationMsg.className = 'validation warn'
-    validationMsg.hidden = false
-  } else {
-    validationMsg.textContent = '乐谱结构校验通过。'
-    validationMsg.className = 'validation ok'
-    validationMsg.hidden = false
+  let blockingMessage = ''
+  if (isEmpty) {
+    blockingMessage = '乐谱没有音符，无法导出。'
+  } else if (hasErrors) {
+    blockingMessage = `乐谱有 ${result.errors.length} 处错误，无法导出 MIDI。第一处：${result.errors[0].message}`
   }
 
+  const warning = result.warnings[0]
+  validationWarning.textContent = warning ? `乐谱有 ${result.warnings.length} 条校验提示。第一条：${warning.message}` : ''
+  validationWarning.hidden = !warning
+
+  let hasPlayableNotes = false
   try {
     const exported = exportMidiWithTimingMap(score, { defaultTempo: 120 })
     midiBytes = exported.midi
@@ -488,20 +483,22 @@ function refreshDerived() {
     durationSec = sidecar.durationSec
     midi = new Midi(midiBytes)
     durationSec = Math.max(durationSec, midi.duration)
-    infoDuration.textContent = fmtTime(durationSec)
     timeTotal.textContent = fmtTime(durationSec)
-    exportMeta.textContent = exportBlocked
-      ? `${safeTitle(score)} · ${hasErrors ? '校验未通过，已停止导出' : '没有可导出的音符'}`
-      : `${safeTitle(score)} · ${(midiBytes.byteLength / 1024).toFixed(1)} KB · ${midi.tracks.length} 条音轨`
+    hasPlayableNotes = midi.tracks.some((track) => track.notes.length > 0)
   } catch (err) {
     midiBytes = null
+    sidecar = null
     midi = null
     exportBlocked = true
-    exportMeta.textContent = `MIDI 生成失败：${err instanceof Error ? err.message : String(err)}`
+    blockingMessage ||= `MIDI 生成失败：${err instanceof Error ? err.message : String(err)}`
   }
 
+  validationMsg.textContent = blockingMessage
+  validationMsg.hidden = !blockingMessage
   downloadBtn.disabled = exportBlocked
-  downloadScoreBtn.disabled = !score || getAllNotes(score).length === 0
+  downloadScoreBtn.disabled = isEmpty
+  playerCard.hidden = !hasPlayableNotes
+  if (!hasPlayableNotes) return
   buildSchedule()
   drawRoll()
 }
@@ -547,9 +544,7 @@ function downloadScore(target: string) {
 function undoEdit() {
   if (!score || undoStack.length === 0) return
   score = undoStack.pop()!
-  dirty = undoStack.length > 0 || dirty
-  editDirty.textContent = undoStack.length > 0 ? '有未保存的修改' : '尚未修改'
-  editDirty.className = undoStack.length > 0 ? 'edit-dirty dirty' : 'edit-dirty'
+  syncEditActions()
   refreshDerived()
   populateParts(score)
   setEditStatus('已撤销上一步操作', 'ok')
@@ -557,26 +552,29 @@ function undoEdit() {
 
 // 文件与分享链接共用同一段装载逻辑
 function showLoaded(parsed: ParsedScore, name: string) {
+  const focusWasOnDropzone = document.activeElement === dropzone
   score = parsed.score
   sourceName = name
   sourceFormat = parsed.key
-  dirty = false
   undoStack = []
-  editDirty.textContent = '尚未修改'
-  editDirty.className = 'edit-dirty'
+  syncEditActions()
   saveFormat.value = 'source'
-  saveBtn.disabled = true
-  downloadScoreBtn.disabled = true
+  editStatus.hidden = true
 
+  clearError()
+  dropzone.hidden = true
+  fileBar.hidden = false
+  advancedTools.open = false
+  advancedTools.hidden = false
   refreshDerived()
   infoFormat.textContent = parsed.format
-  infoCard.hidden = false
-  playerCard.hidden = false
-  editorCard.hidden = false
   populateParts(score)
+  if (focusWasOnDropzone) (downloadBtn.disabled ? changeBtn : downloadBtn).focus()
 }
 
 function showLoadFailure(message: string) {
+  const focusWasInFileBar = fileBar.contains(document.activeElement)
+  stopPlayback()
   score = null
   midiBytes = null
   sidecar = null
@@ -585,16 +583,18 @@ function showLoadFailure(message: string) {
   downloadBtn.disabled = true
   downloadScoreBtn.disabled = true
   saveBtn.disabled = true
-  infoCard.hidden = true
+  fileBar.hidden = true
   playerCard.hidden = true
-  editorCard.hidden = true
+  validationMsg.hidden = true
+  advancedTools.hidden = true
+  dropzone.hidden = false
   showError(message)
+  if (focusWasInFileBar) dropzone.focus()
 }
 
 async function loadFile(file: File) {
   clearError()
   stopPlayback()
-  resetRoll()
   try {
     if (file.size > 25 * 1024 * 1024) throw new Error('文件超过 25 MB，请换一个更小的乐谱。')
     showLoaded(await parseFile(file), file.name)
@@ -784,11 +784,7 @@ function computePitchRange(): { lo: number; hi: number } {
 }
 
 function drawRoll() {
-  if (!midi || !midi.tracks.some((t) => t.notes.length > 0)) {
-    rollEmpty.hidden = false
-    return
-  }
-  rollEmpty.hidden = true
+  if (!midi || playerCard.hidden) return
   const ctx = sizeCanvas(baseCanvas)
   const w = baseCanvas.getBoundingClientRect().width
   const h = baseCanvas.getBoundingClientRect().height
@@ -849,23 +845,8 @@ function drawPlayhead(sec: number) {
   ctx.stroke()
 }
 
-function resetRoll() {
-  midi = null
-  durationSec = 0
-  rollEmpty.hidden = false
-  const ctx = baseCanvas.getContext('2d')
-  if (ctx) ctx.clearRect(0, 0, baseCanvas.width, baseCanvas.height)
-  drawPlayhead(0)
-}
-
 // ---- Events ----
 dropzone.addEventListener('click', () => fileInput.click())
-dropzone.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault()
-    fileInput.click()
-  }
-})
 changeBtn.addEventListener('click', () => fileInput.click())
 
 fileInput.addEventListener('change', () => {
@@ -875,18 +856,18 @@ fileInput.addEventListener('change', () => {
 })
 
 for (const event of ['dragenter', 'dragover']) {
-  dropzone.addEventListener(event, (e) => {
+  sourceArea.addEventListener(event, (e) => {
     e.preventDefault()
-    dropzone.classList.add('dragover')
+    sourceArea.classList.add('dragover')
   })
 }
-for (const event of ['dragleave', 'drop']) {
-  dropzone.addEventListener(event, (e) => {
-    e.preventDefault()
-    dropzone.classList.remove('dragover')
-  })
-}
-dropzone.addEventListener('drop', (e) => {
+sourceArea.addEventListener('dragleave', (e) => {
+  if (e.relatedTarget instanceof Node && sourceArea.contains(e.relatedTarget)) return
+  sourceArea.classList.remove('dragover')
+})
+sourceArea.addEventListener('drop', (e) => {
+  e.preventDefault()
+  sourceArea.classList.remove('dragover')
   const file = e.dataTransfer?.files?.[0]
   if (file) void loadFile(file)
 })
@@ -894,14 +875,22 @@ dropzone.addEventListener('drop', (e) => {
 playBtn.addEventListener('click', () => void togglePlay())
 stopBtn.addEventListener('click', stopPlayback)
 
-seekEl.addEventListener('pointerdown', () => { seeking = true })
-seekEl.addEventListener('pointerup', () => {
-  seeking = false
+function seekToSelection() {
   if (!midi) return
   const scoreSec = (Number(seekEl.value) / 1000) * durationSec
   Tone.getTransport().seconds = scoreSec / rate
   timeNow.textContent = fmtTime(scoreSec)
   drawPlayhead(scoreSec)
+}
+
+seekEl.addEventListener('pointerdown', () => { seeking = true })
+seekEl.addEventListener('pointerup', () => {
+  seeking = false
+  seekToSelection()
+})
+seekEl.addEventListener('pointercancel', () => { seeking = false })
+seekEl.addEventListener('input', () => {
+  if (!seeking) seekToSelection()
 })
 
 rateSelect.addEventListener('change', () => {
@@ -967,14 +956,11 @@ editGroups.addEventListener('click', (e) => {
 })
 
 saveBtn.addEventListener('click', () => {
-  if (!score || !dirty) return
+  if (!score || undoStack.length === 0) return
   downloadScore(saveFormat.value)
-  dirty = false
   undoStack = []
-  editDirty.textContent = '已导出（本页副本）'
-  editDirty.className = 'edit-dirty'
-  saveBtn.disabled = true
-  setEditStatus('已导出修改后的乐谱文件。原文件保持不变，请用下载的文件替换它以完成"写回"。', 'ok')
+  syncEditActions()
+  setEditStatus('已导出乐谱', 'ok')
 })
 
 // 暴露撤销入口（Ctrl/Cmd+Z），避免误操作后无法恢复

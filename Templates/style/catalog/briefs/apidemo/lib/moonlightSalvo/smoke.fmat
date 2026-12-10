@@ -1,0 +1,26 @@
+material {
+  name: "MoonlightSalvoSmoke",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  depth_layer: 1,
+  parameters: [
+    { type: float, name: phase, default: 0.0 },
+  ],
+}
+
+fragment {
+#include <noise.glsl>
+
+  void Surface(inout MaterialInputs material) {
+    vec2 uv = vec2(GetUV0().x, GetUV0().y - 2.0);
+    vec2 p = uv * 2.0 - 1.0;
+    vec4 tint = GetVertexColor();
+    vec2 drift = vec2(sin(material_params.phase), cos(material_params.phase)) * 0.42;
+    float n = NoiseFbm2(p * 2.47 + GetWorldPosition().xy * 0.62 + drift, 8, 4, 2.0, 0.53) * 0.5 + 0.5;
+    float outline = 1.0 - smoothstep(0.14, 0.91, length(p) + 0.44 * (0.52 - n));
+    float density = outline * (0.23 + 0.77 * n) * tint.a;
+    material.base_color = vec4(tint.rgb, density);
+    PrepareMaterial(material);
+  }
+}

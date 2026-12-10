@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-  printf '用法：%s [Electron 参数]\n启动 MidiConverter 桌面客户端。页面来自 dist/，源码比 dist/ 新时会先重新构建。\n' "$0"
+  printf '用法：%s [Electron 参数]\n启动乐谱转换工具的桌面客户端。页面来自 dist/，源码比 dist/ 新时会先重新构建。\n' "$0"
   exit 0
 fi
 

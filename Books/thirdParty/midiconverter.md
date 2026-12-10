@@ -1,20 +1,20 @@
-# MidiConverter 乐谱转 MIDI 工具
+# 乐谱转换工具
 
-`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。页面标注“纯本地 · 不上传文件”，解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](../../ThirdParty/MidiConverter/index.html) · [包定义](../../ThirdParty/MidiConverter/package.json) · [页面逻辑](../../ThirdParty/MidiConverter/src/main.ts) · [编辑操作](../../ThirdParty/MidiConverter/src/editor-ops.ts) · [桌面外壳](../../ThirdParty/MidiConverter/electron/main.cjs) · [MCP 工具](../../ThirdParty/MidiConverter/mcp/index.ts)
+`ThirdParty/MidiConverter` 是一个纯本地工具：上传 MusicXML（`.xml`、`.musicxml`、`.mxl`）或 ABC 记谱（`.abc`）乐谱，在浏览器内解析、校验、编辑并导出标准 MIDI 文件，同时提供钢琴卷帘和即时试听。同一份页面既可以作为网页服务访问，也可以用 Electron 桌面客户端打开，还能通过 MCP 服务交给 AI 客户端调用。包版本为 1.0.0（`private`，ESM），技术栈是 Vite 8 + TypeScript 5.9 + musicxml-io + Tone.js，桌面外壳用 Electron 45。解析、编辑、试听、导出全部在本地完成，没有后端或联网服务；MCP 服务是本机 stdio 进程，同样不上传任何数据。[页面入口](../../ThirdParty/MidiConverter/index.html) · [包定义](../../ThirdParty/MidiConverter/package.json) · [页面逻辑](../../ThirdParty/MidiConverter/src/main.ts) · [编辑操作](../../ThirdParty/MidiConverter/src/editor-ops.ts) · [桌面外壳](../../ThirdParty/MidiConverter/electron/main.cjs) · [MCP 工具](../../ThirdParty/MidiConverter/mcp/index.ts)
 
 ## 项目功能与作用
 
 | 能力 | 行为 | 实现位置 |
 | --- | --- | --- |
 | 乐谱解析 | 按**文件内容**识别，不看扩展名：ZIP 魔数（`PK\x03\x04`）按 `.mxl` 压缩包走 `parseAuto(Uint8Array)`；含 `score-partwise` / `score-timewise` 根元素按 MusicXML 文本走 `parseAuto(text)`；出现 `X:`（允许前置 BOM、空行与 `%` 注释）或 `K:` 字段按 ABC 走 `parseAbc`；都不匹配时交给 `parseAuto` 报出明确错误。单个文件上限 25 MB。 | [src/main.ts](../../ThirdParty/MidiConverter/src/main.ts) `parseFile` / `loadFile` |
-| 乐谱信息 | 显示标题（`workTitle`、`movementTitle`，都没有时为“未命名乐谱”）、声部数、小节数、音符数、时长和识别出的格式。 | `loadFile` |
-| 结构校验 | 调用 `validate(score)`，分三档提示：错误（`errors`，红色）、提示（`warnings`，黄色）、通过（“乐谱结构校验通过。”）。**存在错误时停止导出**：下载按钮禁用、导出区显示“校验未通过，已停止导出”，但仍可试听和查看卷帘；只有警告时照常导出。解析出的音符数为 0 时同样停止导出，导出区显示“没有可导出的音符”。 | `loadFile` |
+| 乐谱信息 | 文件栏显示乐谱标题与文件名，播放器显示时长。「进阶工具」中的「乐谱详情」显示声部数、小节数、音符数和识别出的格式。 | `refreshDerived` |
+| 结构校验 | 结构错误和空乐谱提示显示在导出按钮下方。结构错误会禁用 MIDI 导出，空乐谱会禁用两个导出按钮。非阻断提示出现在「进阶工具」。 | `refreshDerived` |
 | MIDI 导出 | `exportMidiWithTimingMap(score, { defaultTempo: 120 })` 生成 SMF Type 1、默认 480 TPQ 的 MIDI 字节，以及 MIDI 时间 ↔ 小节/拍的时间映射 sidecar。 | `loadFile` |
 | 即时试听 | 用 `@tonejs/midi` 读回刚导出的字节，再用 Tone.js 合成播放，所以“听到的就是导出的 MIDI 本身”。旋律轨用 `PolySynth`（最多 64 复音），打击乐轨用 `MembraneSynth`。 | `ensureSynths` / `buildSchedule` |
 | 播放控制 | 播放/暂停、停止、进度条拖动跳转、倍速（0.5×、0.75×、1×、1.25×、1.5×、2×）、音色（柔和钢琴、圆润、管风琴、电子）、音量。播到结尾自动停止并回到 0:00。 | `togglePlay` / `stopPlayback` / 事件区 |
 | 钢琴卷帘 | 两层 Canvas：底层画音符（音域按乐谱实际音高自适应，打击乐轨半透明），上层画播放头；按设备像素比缩放，窗口变化时重绘。 | `drawRoll` / `drawPlayhead` |
 | 乐谱编辑 | 8 组共 88 个数据化编辑操作（`src/editor-ops.ts`）：选择声部 / 小节 / 音符 / 音高后填参数执行。每次编辑压入撤销栈、标记脏状态并整体重算校验、MIDI、信息与卷帘；Ctrl/Cmd+Z 可撤销。 | `applyEdit` / `refreshDerived` |
-| 下载 | **下载 MIDI 文件**：把导出的字节包成 `audio/midi` Blob 触发下载，文件名为源文件名去掉扩展名后加 `.mid`（没有源名时退回标题或 `score`），校验有错误时按钮禁用。**下载乐谱文件**：把当前（含编辑结果）Score 按原格式或选定格式序列化后下载，与 MIDI 走同一套 Blob + `a.download` 路径；因为浏览器拿不到源文件路径，不写回原文件，由用户下载后自行替换。 | 下载事件 / `serializeCurrent` / `downloadScore` |
+| 下载 | **导出 MIDI**：把导出的字节包成 `audio/midi` Blob 触发下载，文件名为源文件名去掉扩展名后加 `.mid`（没有源名时退回标题或 `score`），校验有错误时按钮禁用。**导出乐谱**：把当前（含编辑结果）Score 按原格式或选定格式序列化后下载，与 MIDI 走同一套 Blob + `a.download` 路径；因为浏览器拿不到源文件路径，不写回原文件，由用户下载后自行替换。 | 下载事件 / `serializeCurrent` / `downloadScore` |
 
 导出与试听的几个关键细节：
 
@@ -23,8 +23,8 @@
 - **sidecar 只用于页面，没有导出。** `TimingSidecar`（含 `durationSec`、`ticksPerQuarterNote`、按小节与速度变化生成的 `breakpoints`、以及延音/渐慢等 `expressions`）当前只用来算时长，页面上没有下载它的入口。
 - **打击乐识别依赖导出结果。** 是否走鼓合成器取决于 `@tonejs/midi` 解析出的 `track.instrument.percussion`；鼓音符时值上限 0.3 秒，力度下限 0.05。
 - **卷帘音域自适应。** 音域取乐谱中最低与最高音符，两侧各留 2 个半音，跨度不足 24 个半音时向两侧补足，并限制在 MIDI 0–127；没有音符时回退到 A0–C8。横向参考线画在每个 C 上，音符高度固定为画布高度的约 1/88（最小 1.5 像素），只有宽度随时值变化。
-- **校验错误只挡导出，不挡试听。** 有错误时仍会生成 MIDI 并可播放、查看卷帘，方便对照问题；下载按钮禁用，导出区文案改为“校验未通过，已停止导出”。
-- **空乐谱不会导出。** 音符数为 0 时（例如正文里恰好出现 `K:` 行的普通文本被识别成 ABC）同样禁用下载，提示“乐谱中没有任何音符，已停止导出”，避免得到一份空 MIDI。
+- **校验错误只挡导出，不挡试听。** 有错误时仍会生成 MIDI 并可播放、查看卷帘，方便对照问题；MIDI 导出按钮禁用，导出区显示校验错误。
+- **空乐谱不会导出。** 音符数为 0 时（例如正文里恰好出现 `K:` 行的普通文本被识别成 ABC）同样禁用下载，提示“乐谱没有音符，无法导出”，避免得到一份空 MIDI。
 
 ## 启动方式
 
@@ -40,7 +40,7 @@ npm ci
 | 桌面客户端 | `bash start-client.sh`（或 `npm run client`） | Electron 窗口，通过自定义协议 `midi-converter://app/` 直接读取 `dist/`：**不占用端口，也不需要先启动网页服务**。脚本会检查依赖、源码比 `dist/` 新时自动重新构建，再拉起 Electron；额外参数原样传给 Electron。 |
 | 网页服务 | `bash start-service.sh [端口]` | 默认端口 7002。脚本先探测该端口是否已运行本服务（已运行则提示并退出），再按需安装依赖、构建，最后 `vite preview --host 127.0.0.1 --port <端口> --strictPort`。 |
 | 网页开发 | `npm run dev` | Vite 开发服务器，固定监听 `127.0.0.1:7001`。 |
-| 构建 | `npm run build` | 先 `tsc --noEmit` 做严格类型检查，再 `vite build` 输出到 `dist/`。当前产物为 `index.html` 8.69 KB、CSS 8.68 KB、JS 617.44 KB（gzip 159.26 KB）。 |
+| 构建 | `npm run build` | 先 `tsc --noEmit` 做严格类型检查，再 `vite build` 输出到 `dist/`。 |
 | 网页预览 | `npm run preview` | 预览 `dist/`，固定监听 `127.0.0.1:7002`；与 `start-service.sh` 等价，只是没有探测与自动构建。 |
 | 客户端联调 | `npm run client:dev` | 需要先启动 `npm run dev`，客户端改为加载 `http://127.0.0.1:7001`，改源码即时生效。 |
 | MCP 服务 | `npm run mcp` | 启动 stdio 模式的 MCP 服务（`node mcp/server.mjs`）。由 MCP 客户端通过标准输入输出拉起，手动直接运行只会等待 stdin 上的 JSON-RPC；详见[「MCP 支持与调用方法」](#mcp-支持与调用方法)。 |
@@ -53,13 +53,12 @@ npm ci
 
 ## 使用方法
 
-1. 打开页面，把乐谱拖进上传区，或点击上传区（也可用键盘 Enter/空格）选择文件。文件选择框只列出 `.xml`、`.musicxml`、`.mxl`、`.abc`，但格式按内容识别，拖入其他扩展名的有效乐谱同样能解析；内容既不是 MusicXML 也不是 ABC 时直接报解析失败。
-2. 查看“2. 乐谱信息”里的标题、声部、小节、音符、时长、格式，以及下方的校验提示。红色提示表示结构有错误或没有任何音符，此时不能导出，需要先修正乐谱；黄色提示只是警告，可以照常导出。
-3. 在“3. 编辑曲谱”里选择声部、小节、目标音符与音高，展开 8 组操作后填参数并点“执行”。每次编辑都会重算校验、MIDI、信息与卷帘，Ctrl/Cmd+Z 可撤销；编辑结果不会写回原文件，需用“下载乐谱文件”导出新文件后自行替换。
-4. 在“4. 试听与导出”里点击播放试听。拖动进度条松手后跳转到对应位置；改倍速、音色、音量立即生效，播放中改倍速会从当前乐谱位置继续。点击“更换文件”可换一份乐谱。
-5. 点击 **下载 MIDI 文件** 保存 `.mid`。导出区会显示标题、文件大小和音轨数；校验未通过时按钮为禁用状态。
+1. 点击「导入乐谱」或把文件拖进导入区。文件选择框支持 `.xml`、`.musicxml`、`.mxl`、`.abc`。拖入文件时，程序按内容识别格式。
+2. 点击「导出 MIDI」下载 `.mid`，或点击「导出乐谱」按原格式下载当前乐谱。也可以先播放试听，通过进度条跳转。
+3. 展开「进阶工具」可调整试听倍速、音色和音量，查看乐谱详情，或选择目标后执行编辑操作。Ctrl/Cmd+Z 可撤销。编辑完成后可指定格式并点击「导出修改后的乐谱」。
+4. 点击「更换乐谱」或把新文件拖进文件栏，即可导入另一份乐谱。
 
-解析失败时页面会显示“解析失败：<解析器英文错误>。请确认文件是有效的 MusicXML 或 ABC 乐谱。”，同时隐藏信息卡、编辑面板和播放器。
+解析失败时，页面会恢复导入入口并提示检查文件格式。
 
 ## MCP 支持与调用方法
 

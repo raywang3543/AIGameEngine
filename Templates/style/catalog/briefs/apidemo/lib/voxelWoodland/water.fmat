@@ -1,0 +1,239 @@
+// Dashcraft's water surface: animated waves, fresnel reflection through the
+// engine's lit pipeline (IBL + screen-space reflections), screen-space
+// refraction of the scene below, depth-based absorption, and shoreline +
+// crest foam. Refraction and the depth effects ride the engine scene inputs
+// (the opaque color snapshot and the opaque linear depth).
+//
+// Everything is procedural (no textures): the lit framework plus both scene
+// inputs sits near Metal's 16-sampler ceiling, and in-shader ripples stay
+// crisp at any scale.
+//
+// Wave displacement is vertical only and applies to upward faces, so chunk
+// meshes need no densification; at the shoreline the foam band covers the
+// sliver a displaced crest can open against terrain.
+
+material {
+  name: "DashWater",
+  shading_model: lit,
+  blending: alpha,
+  culling: back,
+  engine_inputs: [scene_color, scene_depth],
+  parameters: [
+    { type: float, name: time, default: 0.0 },
+    { type: float, name: wave_amplitude, hint: range(0.0, 0.3, 0.005), default: 0.0073 },
+    { type: float, name: wave_length, hint: range(2.0, 32.0, 0.5), default: 4.9366 },
+    { type: float, name: wave_speed, hint: range(0.0, 4.0, 0.05), default: 2.2594 },
+    { type: float, name: detail_scale, hint: range(0.1, 4.0, 0.05), default: 0.1088 },
+    { type: float, name: detail_strength, hint: range(0.0, 2.0, 0.05), default: 0.3686 },
+    { type: vec3, name: absorption_color, hint: source_color, default: [0.046, 0.384, 0.583] },
+    { type: float, name: absorption_density, hint: range(0.0, 2.0, 0.01), default: 1.0766 },
+    { type: float, name: refraction_strength, hint: range(0.0, 0.15, 0.005), default: 0.0738 },
+    { type: vec3, name: foam_color, hint: source_color, default: [0.92, 0.97, 1.0] },
+    { type: float, name: foam_width, hint: range(0.0, 3.0, 0.05), default: 0.3233 },
+    { type: float, name: crest_foam, hint: range(0.0, 1.0, 0.05), default: 0.2843 },
+    { type: float, name: roughness, hint: range(0.0, 1.0, 0.01), default: 0.0 },
+    { type: float, name: reflection_intensity, hint: range(0.0, 2.0, 0.05), default: 0.184 },
+    { type: float, name: ssr_intensity, hint: range(0.0, 2.0, 0.05), default: 2.0 },
+    { type: float, name: ssr_steps, hint: range(0.0, 32.0, 1.0), default: 16.0 },
+    { type: float, name: ssr_max_distance, hint: range(2.0, 80.0, 1.0), default: 80.0 },
+    { type: float, name: ssr_thickness, hint: range(0.05, 12.0, 0.05), default: 0.8426 },
+  ],
+  varyings: [
+    { type: float, name: v_wave },
+  ],
+}
+
+vertex {
+  // Three directional wave trains summed on the world XZ plane; returns the
+  // height and accumulates the analytic gradient for the normal.
+  float WaveField(vec2 p, float t, float k, out vec2 grad) {
+    vec2 d0 = normalize(vec2(1.0, 0.35));
+    vec2 d1 = normalize(vec2(-0.55, 1.0));
+    vec2 d2 = normalize(vec2(0.2, -1.0));
+    float a0 = dot(p, d0) * k + t * 1.00;
+    float a1 = dot(p, d1) * (k * 1.63) + t * 1.31;
+    float a2 = dot(p, d2) * (k * 2.21) + t * 0.73;
+    float h = sin(a0) + 0.55 * sin(a1) + 0.30 * sin(a2);
+    grad = d0 * cos(a0) * k
+         + d1 * cos(a1) * (k * 1.63) * 0.55
+         + d2 * cos(a2) * (k * 2.21) * 0.30;
+    return h;
+  }
+
+  void Vertex(inout VertexInputs vertex) {
+    // Only the upward water surface undulates; side faces stay sealed.
+    if (vertex.world_normal.y > 0.5) {
+      float t = material_params.time * material_params.wave_speed;
+      float k = 6.28318 / material_params.wave_length;
+      vec2 grad;
+      float h = WaveField(vertex.world_position.xz, t, k, grad);
+      float amp = material_params.wave_amplitude;
+      // Keep crests at or below the block top so the surface never floats
+      // above its voxel.
+      vertex.world_position.y += (h - 1.85) * amp;
+      vertex.world_normal =
+          normalize(vec3(-grad.x * amp, 1.0, -grad.y * amp));
+      v_wave = h;
+    } else {
+      v_wave = 0.0;
+    }
+  }
+}
+
+fragment {
+  // Cheap animated value noise (two interpolated hash octaves), used to
+  // break up the foam bands.
+  float Hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float ValueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = Hash21(i);
+    float b = Hash21(i + vec2(1.0, 0.0));
+    float c = Hash21(i + vec2(0.0, 1.0));
+    float d = Hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  // Fine moving ripple field layered on top of the vertex waves: the
+  // gradient of two high-frequency wave sums, scrolling against each other.
+  vec2 RippleGradient(vec2 p, float t) {
+    vec2 d0 = normalize(vec2(0.8, 0.6));
+    vec2 d1 = normalize(vec2(-0.6, 0.8));
+    float a0 = dot(p, d0) * 5.1 + t * 2.4;
+    float a1 = dot(p, d1) * 6.7 - t * 1.9;
+    float a2 = dot(p + vec2(3.7), d0.yx) * 9.3 + t * 3.1;
+    return d0 * cos(a0) * 5.1 * 0.45
+         + d1 * cos(a1) * 6.7 * 0.35
+         + d0.yx * cos(a2) * 9.3 * 0.20;
+  }
+
+  // Screen-space reflection march against the opaque depth: steps along the
+  // reflected ray in world space, projects each point to screen UV through
+  // the camera basis (frag_info.camera_forward + the half-fov tangents in
+  // the .w slots; a roll-free camera is assumed), and calls a hit where the
+  // ray passes behind the opaque depth. Confidence fades at screen edges
+  // and with travel distance so misses fall back to the environment map.
+  vec3 TraceReflection(vec3 origin, vec3 dir, out float confidence) {
+    confidence = 0.0;
+    float tan_x = frag_info.scene_inputs.w;
+    float tan_y = frag_info.camera_forward.w;
+    int steps = int(material_params.ssr_steps);
+    if (tan_x <= 0.0 || steps <= 0) return vec3(0.0);
+    vec3 fwd = frag_info.camera_forward.xyz;
+    vec3 cam_pos = origin + v_viewvector;
+    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
+    vec3 up = cross(fwd, right);
+    vec2 own_uv = GetScreenUv();
+    float max_dist = material_params.ssr_max_distance;
+    float step_len = max_dist / float(steps);
+    float t = step_len;
+    for (int i = 0; i < 32; i++) {
+      if (i >= steps) break;
+      vec3 p = origin + dir * t;
+      vec3 rel = p - cam_pos;
+      float z = dot(rel, fwd);
+      if (z <= 0.05) break;
+      vec2 ndc = vec2(dot(rel, right) / (z * tan_x),
+                      dot(rel, up) / (z * tan_y));
+      vec2 uv = vec2(0.5 + 0.5 * ndc.x, 0.5 - 0.5 * ndc.y);
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+      float scene_z = GetSceneDepth(uv - own_uv);
+      if (scene_z < z && z - scene_z < material_params.ssr_thickness + step_len) {
+        vec2 edge = min(uv, vec2(1.0) - uv);
+        float edge_fade = clamp(min(edge.x, edge.y) * 8.0, 0.0, 1.0);
+        confidence = edge_fade * (1.0 - t / max_dist);
+        return GetSceneColor(uv - own_uv);
+      }
+      t += step_len;
+    }
+    return vec3(0.0);
+  }
+
+  void Surface(inout MaterialInputs material) {
+    float t = material_params.time;
+    vec2 wp = GetWorldPosition().xz * material_params.detail_scale;
+
+    // Shading normal: the wave normal from the vertex stage plus the fine
+    // ripple field. detail_strength widens or calms the sparkle.
+    vec2 ripple = RippleGradient(wp, t) * 0.01 * material_params.detail_strength;
+    vec3 normal = normalize(
+        GetWorldNormal() + vec3(-ripple.x, 0.0, -ripple.y));
+    material.normal = normal;
+
+    // World-unit water thickness between this surface and the opaque scene
+    // behind it, from the engine depth input.
+    float ownDepth = GetFragmentViewDepth();
+    float sceneDepth = GetSceneDepth(vec2(0.0));
+    float thickness = max(sceneDepth - ownDepth, 0.0);
+
+    // Refraction: sample the opaque snapshot offset along the ripple, the
+    // distortion growing with depth (so the shoreline stays anchored) and
+    // rejected when the distorted sample would come from geometry in front
+    // of the water (which would smear foreground objects into it).
+    vec2 distortion = normal.xz * material_params.refraction_strength
+        * clamp(thickness, 0.0, 1.5);
+    float distortedDepth = GetSceneDepth(distortion);
+    if (distortedDepth <= ownDepth) {
+      distortion = vec2(0.0);
+      distortedDepth = sceneDepth;
+    }
+    vec3 refracted = GetSceneColor(distortion);
+    float refrThickness = max(distortedDepth - ownDepth, 0.0);
+
+    // Beer-Lambert absorption: the refracted light loses the complement of
+    // the water color with distance traveled.
+    vec3 transmittance = exp(
+        -refrThickness * material_params.absorption_density
+        * (vec3(1.0) - material_params.absorption_color));
+
+    // Fresnel split (F0 = 0.02 for water): reflection rides the lit
+    // pipeline's specular; transmission is what survives into the water.
+    float ndotv = clamp(dot(normal, GetViewDirection()), 0.0, 1.0);
+    float fresnel = 0.02 + 0.98 * pow(1.0 - ndotv, 5.0);
+
+    // Foam: a shoreline band where the water is thin, plus crest foam on
+    // high waves, both broken up by scrolling noise.
+    float shoreNoise = ValueNoise(wp * 3.0 + vec2(t * 0.7, -t * 0.5));
+    float shore = (1.0 - smoothstep(0.0, material_params.foam_width, thickness))
+        * smoothstep(0.25, 0.75, shoreNoise + 0.25);
+    float crest = smoothstep(1.55, 1.85, v_wave) * material_params.crest_foam
+        * smoothstep(0.35, 0.75, ValueNoise(wp * 2.0 + vec2(-t * 0.4, t * 0.6)));
+    float foam = clamp(shore + crest, 0.0, 1.0);
+
+    // Traced screen-space reflections: where the march hits, the traced
+    // color (fresnel-weighted) replaces the environment specular, which is
+    // dimmed by the same confidence so the two never double up.
+    float trace_confidence = 0.0;
+    vec3 traced = TraceReflection(
+        GetWorldPosition(),
+        reflect(-GetViewDirection(), normal),
+        trace_confidence);
+    float ssr_amount =
+        clamp(trace_confidence * material_params.ssr_intensity, 0.0, 1.0);
+    material.specular =
+        material_params.reflection_intensity * (1.0 - ssr_amount);
+
+    // Composite. Transmission enters as emissive (it is already-lit scene
+    // light passing through, not surface albedo); the deep-water scatter
+    // tint and foam are genuine albedo, so the sun and sky light them.
+    vec3 transmission = refracted * transmittance * (1.0 - fresnel);
+    float depthMix = 1.0 - clamp(
+        (transmittance.r + transmittance.g + transmittance.b) / 3.0, 0.0, 1.0);
+    material.emissive = (transmission
+        + traced * fresnel * ssr_amount * material_params.reflection_intensity)
+        * (1.0 - foam);
+    material.base_color = vec4(
+        mix(material_params.absorption_color * depthMix * 0.6,
+            material_params.foam_color, foam),
+        1.0);
+    material.metallic = 0.0;
+    material.roughness = mix(material_params.roughness, 0.55, foam);
+    PrepareMaterial(material);
+  }
+}

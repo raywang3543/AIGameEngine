@@ -4,9 +4,13 @@
 
 1. **先锁定设计输入。** 在 Brief 中保留用户明确选定的 `artStyle`、`theme` 和原始描述，用 `[locked]` 标明指定项。画风或题材为 `custom` 时，从对应的 `artStyleNotes` 或 `themeNotes` 读取用户原文，用于设计简报、策划效果图提示词和统一美术方向。将画风理解为画面怎么画，题材理解为画面表现的世界与事物，再结合核心玩法、镜头和屏幕方向确定优先看清什么。用户交给 Agent 决定时，从核心动作推导媒介、氛围或题材，避开最容易套用的类型惯例，并把最终 ID 和依据记为 `[assumption]`。
 2. **读统一规范，再按需求读专项。** 定稿前读 [统一美术方向](../../../Templates/style/docs/game/references/game-stylization.md)。2D 有对应素材时查 [精灵动画](../../../Templates/style/docs/game/references/game-2d-animation.md) 或 [贴图](../../../Templates/style/docs/game/references/game-textures.md)。3D 按本文件的[模型资产规则](#3d-游戏)编写规格，运动需求可参考 [程序化动画](../../../Templates/style/docs/game/references/game-procedural-animation.md) 中适用的状态、转轴与节奏要求。
-3. **根据具体问题补查图文。** 先看用户指定的资料和当前工程已有的参考。需要解决配色、构图、角色辨识或其他具体问题时，在 [参考库索引](#参考库索引与来源) 用枚举 ID、名称和玩法关键词查相关文字及图片。选项图 `style-<artStyle>.webp` 和 `setting-<theme>.webp` 是选择器缩略图，用户指定该图或它能帮助解决当前问题时才打开。自定义项按用户原文中的关键词查询资料，跳过该项的枚举缩略图。需要案例时读模板的 `game.json`，按问题查看封面或可用的 `DESIGN.md` 章节。只记录实际读到的文字和看到的画面，无法查看时标注未核实。点名作品、特殊布局、复杂物理或规则等按 [调研条件](design-workflow.md#2-定稿前按需查参考) 做定向查询。
+3. **根据具体问题补查图文。** 先看用户指定的资料和当前工程已有的参考。需要解决配色、构图、角色辨识或其他具体问题时，在 [参考库索引](#参考库索引与来源) 用枚举 ID、名称和玩法关键词查相关文字及图片。选项图 `style-<artStyle>.webp` 和 `setting-<theme>.webp` 是选择器缩略图，用户指定该图或它能帮助解决当前问题时才打开。自定义项按用户原文中的关键词查询资料，跳过该项的枚举缩略图。需要本地效果参考时，按[查阅效果演示](#查阅效果演示)读取对应条目。只记录实际读到的文字和看到的画面，无法查看时标注未核实。点名作品、特殊布局、复杂物理或规则等按 [调研条件](design-workflow.md#2-定稿前按需查参考) 做定向查询。
 
-查询本地案例时以案例元数据中的类型、风格与题材字段为准。问卷与案例的枚举名称不同时按含义查找，例如 `narrative` 可匹配案例中的 `story`。`style-3d.webp` 是通用的 3D 参考图。需要查低多边形、写实等特定画法时，根据画面和说明判断，并注明参考画法与目标画法的差异。未找到精确组合时，分别检查画法、题材和镜头可用的依据。
+`style-3d.webp` 是通用的 3D 参考图。需要查低多边形、写实等特定画法时，根据画面和说明判断，并注明参考画法与目标画法的差异。未找到精确组合时，分别检查画法、题材和镜头可用的依据。
+
+## 查阅效果演示
+
+打开 [briefs.json](../../../Templates/style/catalog/briefs/briefs.json)，用效果名称匹配顶层键，例如 `water` 或 `sakuraCrossing`。用户只描述效果时，用条目的 `description` 筛出相关演示。选中后阅读 `description`，打开 `screenshotPath` 对应的运行截图，再查看 `codePath` 对应的演示入口和相关实现。两个路径都相对于 `briefs.json` 所在目录。登记时写明效果名称、实际查阅的文件和采纳的要点。
 
 ## 生成策划效果图
 
@@ -92,7 +96,7 @@
 | [游戏工作流](../../../Templates/style/docs/game/workflow.md)和[游戏策划与美术规范](../../../Templates/style/docs/game/references/) | 按[策划工作流](design-workflow.md)查阅玩法、画面与验收规则。 |
 | [媒体工作流](../../../Templates/style/docs/media/workflow.md)和[媒体策划资料](../../../Templates/style/docs/media/references/) | 按[媒体交接规则](media-planning.md)规划素材规格与制作交接。 |
 | [选项图](../../../Templates/style/catalog/options/) | 查阅画风、题材和玩法类型的缩略图。 |
-| [模板案例](../../../Templates/style/catalog/templates/) | 按问题查阅元数据、封面及可用的 `DESIGN.md`。 |
+| [效果演示清单](../../../Templates/style/catalog/briefs/briefs.json) | 按效果名称查阅描述、运行截图和演示代码。 |
 | [Co-op 3D 起步策划样例](../../../Templates/style/examples/coop-3d/design/) | 参考 3D 联机策划与验收的组织方式。 |
 
 按项目环境复核参考资料中的测量结果。计划复用案例、图片或其他素材时，查阅对应的许可并在项目索引记录。

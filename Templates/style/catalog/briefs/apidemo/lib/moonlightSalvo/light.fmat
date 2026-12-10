@@ -1,0 +1,25 @@
+material {
+  name: "MoonlightSalvoLight",
+  shading_model: unlit,
+  blending: additive,
+  culling: none,
+  depth_layer: 2,
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec2 uv = GetUV0();
+    vec4 tint = GetVertexColor();
+    float profile;
+    if (uv.y < 1.5) {
+      float x = abs(uv.x - 0.5) * 2.0;
+      profile = (0.74 * exp(-x * x * 7.0) + 0.26 * exp(-x * x * 2.5)) * (1.0 - smoothstep(0.68, 1.0, x));
+    } else {
+      vec2 p = vec2(uv.x, uv.y - 2.0) * 2.0 - 1.0;
+      float r = dot(p, p);
+      profile = (1.36 * exp(-r * 14.0) + 0.35 * exp(-r * 4.0)) * (1.0 - smoothstep(0.55, 1.0, r));
+    }
+    material.base_color = vec4(tint.rgb * tint.a * profile, 1.0);
+    PrepareMaterial(material);
+  }
+}

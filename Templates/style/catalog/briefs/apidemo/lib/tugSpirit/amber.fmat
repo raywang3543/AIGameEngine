@@ -1,0 +1,60 @@
+material {
+  name: "TugSpiritAmber",
+  shading_model: unlit,
+  blending: opaque,
+  culling: back,
+  parameters: [
+    { type: float, name: time, default: 0.0 },
+    { type: float, name: strain, default: 0.0 },
+    { type: float, name: blink, default: 0.0 },
+  ],
+}
+
+fragment {
+  float Oval(vec2 p, vec2 center, vec2 radius) {
+    return 1.0 - smoothstep(0.87, 1.04, length((p - center) / radius));
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 rest = GetVertexColor().rgb * 2.0 - 1.0;
+    vec2 face = rest.xy;
+    vec3 normal = normalize(GetWorldNormal());
+    vec3 view = GetViewDirection();
+    vec3 light = normalize(vec3(-0.48, 0.76, -0.47));
+    float shade = dot(normal, light) * 0.5 + 0.5;
+    float rim = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 2.7);
+    float upper = smoothstep(-0.86, 0.90, rest.y);
+    float swirl = 0.5 + 0.5 * cos(rest.y * 8.0 + rest.x * 3.0 + sin(rest.z * 5.0) - material_params.time * 0.75);
+
+    vec3 honey = mix(vec3(0.74, 0.17, 0.09), vec3(1.11, 0.59, 0.22), upper);
+    vec3 color = honey * (0.65 + 0.48 * shade);
+    color += vec3(0.27, 0.13, 0.035) * swirl * swirl * (1.0 - rim);
+    vec3 edge = mix(vec3(1.40, 0.46, 0.20), vec3(0.58, 1.38, 1.10), smoothstep(0.05, 0.88, rest.x + 0.24 * rest.y));
+    color += rim * edge * 0.8;
+    float shine = max(0.0, dot(normal, normalize(view + light)));
+    color += vec3(1.06, 0.73, 0.37) * (0.45 * pow(shine, 15.0) + 0.7 * pow(shine, 62.0));
+
+    // Paint the face in undeformed surface coordinates. Its UVs follow the mesh.
+    float front = smoothstep(0.32, 0.57, -rest.z);
+    float squeeze = material_params.strain;
+    float blink = material_params.blink;
+    vec2 side = vec2(abs(face.x), face.y);
+    color += vec3(0.46, 0.07, 0.045) * Oval(side, vec2(0.47, -0.15), vec2(0.135, 0.079)) * front;
+    float eye = Oval(side, vec2(0.285 + squeeze * 0.015, 0.065), vec2(0.076 + squeeze * 0.012, mix(0.116 + squeeze * 0.022, 0.014, blink)));
+    float smileY = -0.219 + face.x * face.x * 2.35;
+    float smile = (1.0 - smoothstep(0.014, 0.027, abs(face.y - smileY))) * (1.0 - smoothstep(0.093, 0.116, abs(face.x)));
+    float openMouth = Oval(face, vec2(0.0, -0.225), vec2(0.084, 0.043 + 0.055 * squeeze));
+    float mouth = mix(smile, openMouth, smoothstep(0.2, 0.68, squeeze));
+    color = mix(color, vec3(0.075, 0.030, 0.051), max(eye, mouth) * front);
+
+    float eyeLight = Oval(side, vec2(0.267, 0.104), vec2(0.021, 0.023)) * (1.0 - blink) * eye;
+    color = mix(color, vec3(1.1, 0.88, 0.65), eyeLight * front);
+    float freckle = Oval(side, vec2(0.42, -0.16), vec2(0.016, 0.014));
+    freckle = max(freckle, Oval(side, vec2(0.475, -0.14), vec2(0.018, 0.014)));
+    freckle = max(freckle, Oval(side, vec2(0.525, -0.17), vec2(0.013, 0.012)));
+    color += vec3(0.62, 0.38, 0.19) * freckle * front;
+
+    material.base_color = vec4(color, 1.0);
+    PrepareMaterial(material);
+  }
+}

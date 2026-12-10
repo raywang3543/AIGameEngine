@@ -8,5 +8,20 @@
     "description": "基于 Flutter Scene 的日式商店街演示，可步行探索。画面沿用 Sakura Crossing 的卡通分段光照、深度描边与调色，让暖米色的受光路面和紫灰色的店面阴影形成对比。街道两侧的樱树呈明亮的粉色，花瓣随风飘落，天空由浅蓝过渡到淡桃色。",
     "codePath": "apidemo/lib/sakuraCrossing/main.dart",
     "screenshotPath": "sakuraCrossing.png"
+  },
+  "tugSpirit": {
+    "description": "基于 Flutter Scene 的琥珀精灵演示。暖金色水滴精灵悬浮在光点之间。按住精灵会在触点形成凹陷，向外拖时轮廓和五官一起拉长，嘴巴张开，松手后会轻晃并回到原形。CPU 用 12 个弹簧控制点驱动网格顶点，材质按随网格变形的表面坐标绘制五官。",
+    "codePath": "apidemo/lib/tugSpirit/main.dart",
+    "screenshotPath": "tugSpirit.png"
+  },
+  "moonlightSalvo": {
+    "description": "基于 Flutter Scene 的月下焰火演示。青紫极光在满月前漂移，上半画面的烟花从升空、闪爆到拖尾冷却和残烟消散，六种炸型按 12 秒时间轴循环。底部双喷口持续喷出白热火芯、橙红火羽、余烬和轻烟。粒子按时间求解并批量绘制，右下角可暂停或继续。",
+    "codePath": "apidemo/lib/moonlightSalvo/main.dart",
+    "screenshotPath": "moonlightSalvo.png"
+  },
+  "voxelWoodland": {
+    "description": "基于 Flutter Scene 的体素秋林溪谷。分层噪声生成阶梯地形，按区块合批绘制可见面和植被。河面用平面反射映出两岸树冠，世界坐标波纹扰动倒影，远处树林逐渐隐入雾中。地表细节采样原项目方块图集的泥土贴图。WASD 步行，方向键转向和俯仰。",
+    "codePath": "apidemo/lib/voxelWoodland/main.dart",
+    "screenshotPath": "voxelWoodland.png"
   }
 }
