@@ -2,7 +2,7 @@
 
 本规则用于整理图像、视频和音频的制作交接资料和待办。先判断每项媒体在游戏里起什么作用，再确定来源、制作方式和验收。后续「计划实现」处理正式素材的授权、获取和生成。计划阶段的参考图按 [策划效果图流程](art-references.md#生成策划效果图) 处理。3D 模型按 [GLB 资产规则](art-references.md#3d-游戏) 编写规格。
 
-先看 [媒体工作流](../../../Templates/style/docs/source/media/workflow.md) 中的准备分支，并读 [媒体来源和命名规范](../../../Templates/style/docs/source/media/references/materials.md)。需要规划新素材时读 [素材规划](../../../Templates/style/docs/source/media/references/planning.md)，按模态确定规格、参考和依赖。涉及生成时先读 [供应商发现](../../../Templates/style/docs/source/media/references/setup.md) 与 [任务准备和追踪](../../../Templates/style/docs/source/media/references/jobs.md) 中的准备规则，再查后者链接的相应供应商说明，核对请求规格。计划采用媒体候选时，按 [检查与采用](../../../Templates/style/docs/source/media/references/inspection.md) 写候选验收和版本记录要求。
+先看 [媒体工作流](../../../Templates/style/docs/media/workflow.md) 中的准备分支，并读 [媒体来源和命名规范](../../../Templates/style/docs/media/references/materials.md)。需要规划新素材时读 [素材规划](../../../Templates/style/docs/media/references/planning.md)，按模态确定规格、参考和依赖。涉及生成时先读 [供应商发现](../../../Templates/style/docs/media/references/setup.md) 与 [任务准备和追踪](../../../Templates/style/docs/media/references/jobs.md) 中的准备规则，再查后者链接的相应供应商说明，核对请求规格。计划采用媒体候选时，按 [检查与采用](../../../Templates/style/docs/media/references/inspection.md) 写候选验收和版本记录要求。
 
 ## 从用途选来源
 

@@ -33,24 +33,24 @@
 
 ## 1. 归纳 Brief 并选设计路线
 
-先读 [游戏简报规范](../../../Templates/style/docs/source/game/references/game-brief.md)，再按下表查阅对应文件并应用适用条款。把用户明确要求标为 `[locked]`，体验和验收目标标为 `[target]`，主动补全的方案标为 `[assumption]`。优先满足已确认的权利、平台、预算和用户约束，再处理类型可辨识度、交互可读性、玩法验收和开放创意。发现锁定项与已确认的能力冲突时，按[手动答案处理规则](intake.md#手动答案处理)直接问用户如何取舍，其余已明确的部分继续编写。用户决定暂缓的冲突、证据和可行调整记入 `handoffBlockers`。决定明确后，更新受影响的策划、专项和验收。
+先读 [游戏简报规范](../../../Templates/style/docs/game/references/game-brief.md)，再按下表查阅对应文件并应用适用条款。把用户明确要求标为 `[locked]`，体验和验收目标标为 `[target]`，主动补全的方案标为 `[assumption]`。优先满足已确认的权利、平台、预算和用户约束，再处理类型可辨识度、交互可读性、玩法验收和开放创意。发现锁定项与已确认的能力冲突时，按[手动答案处理规则](intake.md#手动答案处理)直接问用户如何取舍，其余已明确的部分继续编写。用户决定暂缓的冲突、证据和可行调整记入 `handoffBlockers`。决定明确后，更新受影响的策划、专项和验收。
 
 在 `game-design.md` 开头明确下面每项及其依据：
 
 | 决定 | 规则 |
 | --- | --- |
-| 3C | 读 [交互与空间](../../../Templates/style/docs/source/game/references/game-3c-modules.md) 和 [手感与可读性](../../../Templates/style/docs/source/game/references/game-feel-craft.md)。按实际操作与镜头选择 `discrete-ui`、`realtime-2d` 或 `realtime-3d` 后应用匹配条款。记录玩家动作、操控、相机、主辅输入，以及本局结果或可持续游玩的目标。 |
-| 主核心循环 | 读 [核心循环与玩法类型](../../../Templates/style/docs/source/game/references/game-genres.md)。选一个 `puzzle-pressure`、`strategy-combo`、`skill-flow`、`progression-rng` 或 `sandbox-explore`，至多加一个互补的次循环，并运用匹配的类型细则。保留用户填写的玩法类型。若 `genre` 为 `custom`，以 `genreNotes` 中的原文确定核心循环。 |
-| 实现与验证路线 | 读 [游戏工程与验证路线](../../../Templates/style/docs/source/game/references/game-flow.md)。规则密集的游戏规划可重复的规则验证，实时游戏规划自动化状态检查与浏览器试玩，混合玩法可同时规划。按 Flutter Web 工程和现有本地包的能力制定验证步骤。 |
+| 3C | 读 [交互与空间](../../../Templates/style/docs/game/references/game-3c-modules.md) 和 [手感与可读性](../../../Templates/style/docs/game/references/game-feel-craft.md)。按实际操作与镜头选择 `discrete-ui`、`realtime-2d` 或 `realtime-3d` 后应用匹配条款。记录玩家动作、操控、相机、主辅输入，以及本局结果或可持续游玩的目标。 |
+| 主核心循环 | 读 [核心循环与玩法类型](../../../Templates/style/docs/game/references/game-genres.md)。选一个 `puzzle-pressure`、`strategy-combo`、`skill-flow`、`progression-rng` 或 `sandbox-explore`，至多加一个互补的次循环，并运用匹配的类型细则。保留用户填写的玩法类型。若 `genre` 为 `custom`，以 `genreNotes` 中的原文确定核心循环。 |
+| 实现与验证路线 | 读 [游戏工程与验证路线](../../../Templates/style/docs/game/references/game-flow.md)。规则密集的游戏规划可重复的规则验证，实时游戏规划自动化状态检查与浏览器试玩，混合玩法可同时规划。按 Flutter Web 工程和现有本地包的能力制定验证步骤。 |
 | 调研触发 | 记录要解决的参考问题，或者说明为何现有资料足以定稿。 |
 
-使用问卷约定的横屏或竖屏 Web、单机或局域网和输入方式。用户明确要求试玩广告时，读 [试玩广告规范](../../../Templates/style/docs/source/game/references/game-playable-ad.md)，应用 [试玩广告验收](acceptance.md#试玩广告) 分支。如果策划需要深入处理经济、系统反馈或玩家感知，再查 [游戏设计原则](../../../Templates/style/docs/source/game/references/game-design-system.md)。
+使用问卷约定的横屏或竖屏 Web、单机或局域网和输入方式。用户明确要求试玩广告时，读 [试玩广告规范](../../../Templates/style/docs/game/references/game-playable-ad.md)，应用 [试玩广告验收](acceptance.md#试玩广告) 分支。如果策划需要深入处理经济、系统反馈或玩家感知，再查 [游戏设计原则](../../../Templates/style/docs/game/references/game-design-system.md)。
 
 ## 2. 定稿前按需查参考
 
 以 Brief 的画风和题材为输入，按 [参考选择规则](art-references.md#按-brief-选参考) 查阅美术规范及适用的专项材料。优先查看用户指定的参考和当前工程的现有内容。确有视觉问题时，再查本地选项图或 [模板案例](../../../Templates/style/catalog/templates) 中能解决问题的图文。实际采纳的图文分别登记到 `references/art/index.md`。
 
-点名参考作品、采用有典型布局的类型、涉及复杂物理或操作手感、保证谜题有解，或者使用待确认的引擎特性时，先读 [游戏调研规则](../../../Templates/style/docs/source/game/references/game-lookup.md)，再确定要验证的问题。搜索工具可用时做一到两次定向只读查询，用户点名作品时先查该作品。先核对工程中已有的可用能力，再提炼案例与参数基线，再查看同引擎的最小示例，最后制定原创实现方案。没有可用搜索时保留可解释的近似和可调参数，写明未核实的基线与后续验证项。
+点名参考作品、采用有典型布局的类型、涉及复杂物理或操作手感、保证谜题有解，或者使用待确认的引擎特性时，先读 [游戏调研规则](../../../Templates/style/docs/game/references/game-lookup.md)，再确定要验证的问题。搜索工具可用时做一到两次定向只读查询，用户点名作品时先查该作品。先核对工程中已有的可用能力，再提炼案例与参数基线，再查看同引擎的最小示例，最后制定原创实现方案。没有可用搜索时保留可解释的近似和可调参数，写明未核实的基线与后续验证项。
 
 用 `project/plans/references/research/` 保存实际调研和来源说明，需要视觉参考时按 [美术参考规则](art-references.md) 登记。对采用的参考在策划中用约五到八行交代来源、空间或视觉语法、机制、初始参数和本项目的适配方式。区分已查证的参数和设计初值。简单且自包含的需求可以直接定稿。
 
@@ -63,7 +63,7 @@
 ## 4. 形成实现、资源和验收计划
 
 - **插件**。按 [选包规则](plugins.md#选包规则) 依据问卷和玩法确定所需包，再只读核对实际工程和模板包，在 `plugin-plan.md` 列全当前方案所需的本地包、用途和依赖。
-- **开发与验收**。实时 3D、需要整合成组视觉素材或有明确画面验收目标的项目，按 [视效评审规范](../../../Templates/style/docs/source/game/references/review-rubric.md) 选择适用的检查项。将 [验收规则](acceptance.md) 对应到当前 Flutter Web 工程、功能编号、待执行步骤与证据。规则型游戏规划可复现的路线和边界场景，实时游戏优先规划可观察状态、关键画面和输入场景。所有实施验收在本阶段标为待验证。
+- **开发与验收**。实时 3D、需要整合成组视觉素材或有明确画面验收目标的项目，按 [视效评审规范](../../../Templates/style/docs/game/references/review-rubric.md) 选择适用的检查项。将 [验收规则](acceptance.md) 对应到当前 Flutter Web 工程、功能编号、待执行步骤与证据。规则型游戏规划可复现的路线和边界场景，实时游戏优先规划可观察状态、关键画面和输入场景。所有实施验收在本阶段标为待验证。
 - **美术与媒体**。按 [美术与素材规则](art-references.md) 固定统一视觉方向，再按用途拆分资源。2D 按 [资产文件与截图规则](art-references.md#资产文件与截图) 选择文件格式及对应截图。3D 按 [模型资产规则](art-references.md#3d-游戏) 列独立模型的 GLB 文件和制作规格，另写供地图编辑器使用的 [场景环境需求](art-references.md#3d-场景环境需求)，有已生成的策划效果图时按场景直接嵌入该节。在 `game-design.md` 的美术方向小节补上对 `art-plan.md` 中统一美术方向的引用。按 [媒体交接规则](media-planning.md) 规划媒体制作顺序和候选验收，来源、授权、费用和接入待办记录在开发计划。
 - **音频**。按 [音频计划规则](audio-planning.md)，为背景音乐和音效写使用场景、预期效果和最终文件名。复用素材记录源文件路径，新制素材提供可直接交给生成 Agent 的提示词。需要语音时，在核心策划的素材清单中记录其用途。静音或无配乐项目照常交付 `audio-plan.md`，写明无需的声音类别。
 

@@ -14,6 +14,7 @@ dependencies:
   flutter_scene_rapier: 0.5.2
   flutter_scene_soloud: 0.2.0
   scene: 0.4.1
+  vector_math: ^2.4.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
