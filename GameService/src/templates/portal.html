@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
   <meta name="theme-color" content="#071024">
   <meta name="description" content="AI游戏库，打开浏览器，选择喜欢的游戏。">
   <title>AI游戏库</title>
@@ -26,24 +26,19 @@
           </div>
           <label class="search-box"><span class="sr-only">搜索游戏</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="搜索游戏" autocomplete="off" maxlength="200"></label>
         </div>
-        <p class="game-count" id="game-count" role="status" aria-live="polite">{{count}} 款游戏</p>
+        <p class="game-count" id="game-count" role="status" aria-live="polite">{{count}}款游戏</p>
       </div>
-      <section class="game-library" id="games" aria-label="游戏列表" tabindex="-1">
+      <section class="game-library{{#unless count}} is-empty{{/unless}}" id="games" aria-label="游戏列表" tabindex="-1">
         {{#each games}}{{> card canDelete=../canDelete}}{{/each}}
-        {{#each slots}}
-        <div class="empty-slot" aria-hidden="true"{{#if hidden}} hidden{{/if}}></div>
-        {{/each}}
+        <div class="library-empty" id="library-empty"{{#if count}} hidden{{/if}}>
+          <img src="/_portal/empty-library.svg" width="160" height="144" alt="">
+          <p>游戏库暂无游戏</p>
+        </div>
       </section>
-      <p class="library-notice" id="library-empty"{{#if count}} hidden{{/if}}>游戏库还空着</p>
       <div class="library-notice" id="no-results" hidden>
         <span>没有找到匹配的游戏</span>
         <button type="button" id="clear-filters">查看全部游戏</button>
       </div>
-      <nav class="page-controls" id="page-controls" aria-label="游戏分页" hidden>
-        <button type="button" id="previous-page" aria-controls="games">上一页</button>
-        <span id="page-position" role="status"></span>
-        <button type="button" id="next-page" aria-controls="games">下一页</button>
-      </nav>
     </main>
     <div id="portal-status" role="status" aria-live="polite"></div>
   </div>

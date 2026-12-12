@@ -32,9 +32,10 @@ async function serverFixture(t, managed = false) {
 test('the home page escapes game text and sees new and removed deployments', async t => {
   const f = await serverFixture(t);
   let html = await (await fetch(f.url)).text();
-  assert.match(html, /0 款游戏/);
-  assert.match(html, /游戏库还空着/);
-  assert.equal((html.match(/class="empty-slot" aria-hidden="true"><\/div>/g) || []).length, 6);
+  assert.match(html, />0款游戏<\/p>/);
+  assert.doesNotMatch(html, /游戏库还空着/);
+  assert.match(html, /id="library-empty">\s*<img src="\/_portal\/empty-library\.svg"[^>]+alt="">\s*<p>游戏库暂无游戏<\/p>/);
+  assert.doesNotMatch(html, /class="game-card"|class="empty-slot"/);
   assert.match(html, /id="search"/);
   assert.doesNotMatch(html, /<h1>游戏库<\/h1>|选一个游戏，即刻开始。|局域网访问|浏览器即开即玩/);
   await fs.mkdir(path.join(f.root, 'new-game'));
@@ -43,8 +44,9 @@ test('the home page escapes game text and sees new and removed deployments', asy
   html = await response.text();
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.match(html, /1 款游戏/);
-  assert.equal((html.match(/class="empty-slot" aria-hidden="true"><\/div>/g) || []).length, 5);
+  assert.match(html, />1款游戏<\/p>/);
+  assert.match(html, /id="library-empty" hidden>/);
+  assert.equal((html.match(/class="game-card"/g) || []).length, 1);
   assert.match(html, /&lt;script&gt;evil\(\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script>evil/);
   assert.equal(html.includes(new URL(f.url).host), false);
@@ -59,7 +61,7 @@ test('the home page escapes game text and sees new and removed deployments', asy
   assert.match(html, /aria-label="开始游戏：/);
   assert.doesNotMatch(html, /<button class="remake"[^>]+disabled/);
   await fs.rm(path.join(f.root, 'new-game'), { recursive: true });
-  assert.match(await (await fetch(f.url)).text(), /0 款游戏/);
+  assert.match(await (await fetch(f.url)).text(), />0款游戏<\/p>/);
 });
 
 test('root requests preserve method semantics and ordinary game routes', async t => {
@@ -82,13 +84,14 @@ test('icons, favicons, local fonts and ZIP downloads have correct responses', as
     ['/favicon.ico', 'image/vnd.microsoft.icon'],
     ['/_portal/heading.ttf', 'font/ttf'],
     ['/_portal/portal.js', 'application/javascript'],
+    ['/_portal/empty-library.svg', 'image/svg+xml'],
     ['/_portal/card-surface.webp', 'image/webp'],
     ['/_portal/empty-slot.webp', 'image/webp'],
     ['/_portal/icons.zip', 'application/zip'],
   ]) {
     const response = await fetch(f.url + filename);
     assert.equal(response.status, 200, filename);
-    assert.match(response.headers.get('content-type'), new RegExp(type));
+    assert.equal(response.headers.get('content-type').split(';')[0], type, filename);
     assert.ok((await response.arrayBuffer()).byteLength > 0);
   }
   const zip = await fetch(f.url + '/_portal/icons.zip');
@@ -102,7 +105,7 @@ test('hidden files, encoded traversal and missing assets return 404', async t =>
   }
 });
 
-test('larger libraries render all links for the no-script fallback and provide page controls', async t => {
+test('larger libraries render every game in the scroll grid without pagination', async t => {
   const f = await serverFixture(t);
   for (let i = 0; i < 29; i++) {
     const directory = path.join(f.root, `game-${i}`);
@@ -110,11 +113,9 @@ test('larger libraries render all links for the no-script fallback and provide p
     await fs.writeFile(path.join(directory, 'index.html'), `<title>Game ${i}</title>`);
   }
   const html = await (await fetch(f.url)).text();
-  assert.match(html, /29 款游戏/);
+  assert.match(html, />29款游戏<\/p>/);
   assert.equal((html.match(/class="game-card"/g) || []).length, 29);
-  assert.equal((html.match(/class="empty-slot" aria-hidden="true" hidden/g) || []).length, 6);
-  assert.match(html, /id="previous-page"/);
-  assert.match(html, /id="next-page"/);
+  assert.doesNotMatch(html, /class="empty-slot"|id="page-controls"|上一页|下一页/);
 });
 
 test('games are ordered by latest publication and a republish moves a game to the start', async t => {

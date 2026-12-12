@@ -7,7 +7,7 @@ const directions = {
 const portraitDirections = { up: 'right', right: 'down', down: 'left', left: 'up' };
 const portraitViewport = window.matchMedia('(orientation: portrait)');
 const cardActions = '.remake, .delete-game';
-const controlSelector = '[data-filter], #search, .game-card .launch, .game-card .remake, .game-card .delete-game, #clear-filters, .page-controls button';
+const controlSelector = '[data-filter], #search, .game-card .launch, .game-card .remake, .game-card .delete-game, #clear-filters';
 const selectedFilter = '[data-filter][aria-pressed="true"]';
 const repeatDelay = 300;
 const repeatInterval = 120;

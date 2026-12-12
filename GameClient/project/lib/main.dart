@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import 'game_service_theme.dart';
 import 'server_settings_dialog.dart';
@@ -115,11 +117,14 @@ class GameWebView extends StatefulWidget {
 }
 
 class _GameWebViewState extends State<GameWebView> {
+  static const _webViewFocus = MethodChannel('sakura_game/webview_focus');
+
   late final WebViewController _controller;
   late final _returnHomeScript = rootBundle.loadString('assets/return_home.js');
   late Uri _loadingUrl;
   Uri? _failedUrl;
   bool _loadedInitialPage = false;
+  bool _requestedWebViewFocus = false;
   bool _canGoBack = false;
   bool _canGoForward = false;
   int _historyRequest = 0;
@@ -223,20 +228,57 @@ class _GameWebViewState extends State<GameWebView> {
     }
   }
 
-  Future<void> _showSettings() => showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (context) => ServerSettingsDialog(
-      url: widget.initialUrl,
-      onSave: widget.onServerChanged,
-    ),
-  );
+  Future<void> _requestWebViewFocus() async {
+    final identifier = switch (_controller.platform) {
+      AndroidWebViewController controller => controller.webViewIdentifier,
+      WebKitWebViewController controller => controller.webViewIdentifier,
+      _ => null,
+    };
+    if (identifier == null) return;
+
+    // A fast page load can finish before the native view is in the window.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (!mounted) return;
+      if (!_loadedInitialPage || ModalRoute.of(context)?.isCurrent != true) {
+        _requestedWebViewFocus = false;
+        return;
+      }
+      final focused = await _webViewFocus.invokeMethod<bool>(
+        'requestFocus',
+        identifier,
+      );
+      if (focused == true) return;
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  }
+
+  Future<void> _showSettings() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => ServerSettingsDialog(
+        url: widget.initialUrl,
+        onSave: widget.onServerChanged,
+      ),
+    );
+    if (mounted) setState(() => _requestedWebViewFocus = false);
+  }
 
   @override
   Widget build(BuildContext context) {
     final failedUrl = _failedUrl;
 
+    if (_loadedInitialPage &&
+        !_requestedWebViewFocus &&
+        ModalRoute.isCurrentOf(context) == true) {
+      _requestedWebViewFocus = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_requestWebViewFocus());
+      });
+    }
+
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: GameServiceTheme.canvas,
       body: Stack(
         fit: StackFit.expand,

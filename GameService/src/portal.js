@@ -14,7 +14,7 @@ const deleteScript = path.join(defaultWorkspace, 'Skills/publish-game/scripts/de
 const deletePrefix = '/_portal/games/';
 const runFile = promisify(execFile);
 const templatesRoot = path.resolve(__dirname, 'templates');
-const pageSize = 6;
+const eagerIconCount = 6;
 const localHostname = hostname().toLowerCase();
 const localNetworks = new BlockList();
 localNetworks.addSubnet('127.0.0.0', 8);
@@ -151,13 +151,14 @@ async function servePortal(root, req, res, { indexPage = 'index.html', workspace
     await serveAsset(pathname === '/favicon.ico' ? iconsRoot : assetRoot, filename, req, res);
     return true;
   }
-  const games = (await scanGames(root, { indexPage, iconsRoot })).map((game, id) => ({ ...game, id, eager: id < pageSize }));
+  const games = (await scanGames(root, { indexPage, iconsRoot })).map((game, id) => ({
+    ...game, id, eager: id < eagerIconCount,
+  }));
   const render = await template();
   const html = render({
     count: games.length,
     games,
     canDelete: Boolean(origin),
-    slots: Array.from({ length: pageSize }, (_, index) => ({ hidden: index + games.length >= pageSize })),
   });
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
