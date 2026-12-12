@@ -68,7 +68,11 @@ import { focusControl, initPortalNavigation } from './portal-navigation.js';
   function refresh(matches = matchingCards()) {
     const isEmpty = cards.length === 0;
     const visible = new Set(matches);
-    for (const card of cards) card.hidden = !visible.has(card);
+    const featured = matches.length >= 4 ? matches[0] : null;
+    for (const card of cards) {
+      card.hidden = !visible.has(card);
+      card.toggleAttribute('data-featured', card === featured);
+    }
     library.dataset.count = String(matches.length);
     library.classList.toggle('is-empty', isEmpty);
     emptyLibrary.hidden = !isEmpty;

@@ -47,6 +47,7 @@ test('the home page escapes game text and sees new and removed deployments', asy
   assert.match(html, />1款游戏<\/p>/);
   assert.match(html, /id="library-empty" hidden>/);
   assert.equal((html.match(/class="game-card"/g) || []).length, 1);
+  assert.doesNotMatch(html, /data-featured/);
   assert.match(html, /&lt;script&gt;evil\(\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script>evil/);
   assert.equal(html.includes(new URL(f.url).host), false);
@@ -127,6 +128,8 @@ test('games are ordered by latest publication and a republish moves a game to th
     await fs.writeFile(path.join(directory, '.build-deployment.json'), JSON.stringify({ publishedAt: `2026-01-0${i}T00:00:00Z` }));
   }
   function slugs(html) {
+    assert.equal((html.match(/data-featured/g) || []).length, 1);
+    assert.match(html, /<article class="game-card" data-featured[^>]+aria-labelledby="game-0"/);
     return [...html.matchAll(/href="\/(published-\d)\/"/g)].map(match => match[1]);
   }
   assert.deepEqual(slugs(await (await fetch(f.url)).text()), [

@@ -84,6 +84,7 @@ a { color: inherit; }
 }
 
 main {
+  container: portal / inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -167,6 +168,7 @@ main {
 }
 
 .game-library {
+  container-type: inline-size;
   position: relative;
   display: grid;
   flex: 1;
@@ -239,6 +241,11 @@ main {
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
+  background: linear-gradient(115deg, #122139 5%, #193751 52%, #246776 100%);
+}
+
+/* Keep one continuous gradient behind the first visible cover and its text. */
+.game-card:not([hidden]) ~ .game-card .card-copy {
   background: linear-gradient(155deg, #172847, #101a2e 72%);
 }
 
@@ -256,12 +263,6 @@ main {
   min-height: 0;
   place-items: center;
   overflow: hidden;
-  background: #071d67 url('./card-surface.webp') no-repeat 50% 47% / cover;
-}
-
-.game-card:nth-of-type(even) .card-media {
-  background-image: linear-gradient(133deg, #26457744, #121f3899), url('./card-surface.webp');
-  background-position: center, 50% 38%;
 }
 
 .card-art {
@@ -387,7 +388,60 @@ main {
   gap: max(4px, calc(var(--scale) * .65));
 }
 
-.is-tv .game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .game-card:not(:focus-within) .card-action {
+.card-latest { display: none; }
+
+.game-card[data-featured] {
+  --card-title: clamp(24px, 3.4cqi, 44px);
+}
+
+[data-featured] .card-latest {
+  display: block;
+  margin: 0;
+  color: #8ae4ff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+[data-featured] .card-description {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  -webkit-line-clamp: 2;
+  font-size: clamp(14px, 1.2cqi, 18px);
+  line-height: 1.45;
+}
+
+[data-featured] .card-art {
+  width: clamp(132px, calc(var(--layout-height) * .34), calc(var(--scale) * 17.5));
+}
+
+@container (min-width: 420px) {
+  .game-card[data-featured] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+  [data-featured] .card-media { grid-area: 1 / 2; }
+  [data-featured] .card-copy {
+    grid-area: 1 / 1;
+    gap: 6px;
+    padding: clamp(12px, 1.5cqi, 26px);
+  }
+}
+
+/* Two 300px tracks plus the gap must fit before spanning them. */
+@container (min-width: 620px) {
+  .game-card[data-featured] { grid-column: span 2; }
+}
+
+/* With exactly four results, keep the three supporting covers together. */
+@container portal (min-width: 980px) {
+  .game-library[data-count="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .game-library[data-count="4"] [data-featured] { grid-column: 1 / -1; }
+}
+
+.is-tv .game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .game-card:not([data-featured], :focus-within) .card-action {
   height: 0;
   overflow: hidden;
   opacity: 0;
