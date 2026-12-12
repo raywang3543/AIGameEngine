@@ -1,4 +1,6 @@
 /app-release.apk
+/樱花游戏.app/
+/.macos-release.*/
 /.app-release.apk.*
 /key.properties
 /sakuraGame-release.jks

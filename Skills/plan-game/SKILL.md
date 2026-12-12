@@ -17,6 +17,8 @@ description: 在 SakuraGame 的 Web 游戏工程中通过问卷新建或全面�
 - 能按题号、题名或描述定位到一项已有问卷答案时，直接进入[单项修改](references/questionnaire-edit.md#确认是哪一项)。明确要求单项修改但目标题目、新答案或原计划有缺失时，在该分支内补齐必要信息。
 - 用户想修改当前游戏但未说明范围时，先问[修改范围多选题](references/questionnaire-edit.md#选择修改范围)。已经说明要改哪些方面或已给出具体要求时，带入已有信息，只补问必要的细节，再修改受影响的计划内容。
 
+从 `remake-game` 进入时，上述各分支都要在交付前执行[重做游戏时更新效果图](references/art-references.md#重做游戏时更新效果图)。即使只改一项问卷答案，也要按新版规划生成主要场景的参考图。
+
 ## 逐题收集
 
 1. 读取 [问卷题干与答案归一](references/intake.md) 及 [选项表](references/options.json)。已有计划时读取 `manifest.json` 和受影响的文档，继承仍成立的答案与手工内容。
