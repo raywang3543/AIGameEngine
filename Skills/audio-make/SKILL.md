@@ -1,6 +1,6 @@
 ---
 name: audio-make
-description: 从乐谱或音乐描述生成最终 MusicXML 乐谱 + SVG 五线谱 + WAV + MIDI + MP3 + Report.md 的完整管线（交付目录只保留这 6 类文件，中间产物自动清理）。按关键词从 music21 内置曲库或 thesession.org 检索曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 进程内渲染 WAV、lameenc 编码 MP3（只依赖 Python 环境，不需要 fluidsynth / ffmpeg 等命令行程序）。只要用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”，就使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
+description: 当用户提出创作乐谱要求时（如写旋律、作曲或创作游戏 BGM），由 Agent 根据描述从零编写旋律、和声、节奏和所需声部，保存为本地乐谱，再用 pipeline.py --input 编配、校验与渲染。支持按关键词从 music21 内置曲库或 thesession.org 检索现有曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 渲染 WAV、lameenc 编码 MP3。交付最终 MusicXML、SVG、WAV、MIDI、MP3 和 Report.md，中间产物自动清理。用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”时，也使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
 ---
 
 # 乐谱管线（audio-make）
@@ -10,9 +10,10 @@ description: 从乐谱或音乐描述生成最终 MusicXML 乐谱 + SVG 五线�
 
 ## 管线
 
+本地乐谱可以由 Agent 按描述写出、从用户提供的文件读取，或由 `fetch_score.py` 按关键词从曲库获取。
+
 ```
-关键词 ──▶ fetch_score.py ──▶ .abc / .musicxml        （music21 曲库 + thesession.org API）
-乐谱文件 ─────────────────────────────────────────┘
+                本地乐谱
                     │
                     ▼
              compose.py（二次创作，music21）
@@ -75,6 +76,18 @@ python3 scripts/env_check.py --full   # 自检：解释器、依赖、WAV 引擎
 
 用户说“从技能的曲库中寻找乐谱”时，一律按 **music21 内置曲库**处理，检索时显式传 `--source corpus`。
 这是调用方的约定，脚本本身不会识别这句话，仍需要这个参数才生效。
+
+## 从描述创作原创乐谱
+
+1. 从用户描述确定曲风、情绪、速度、长度和用途，再写主旋律、和声、节奏及段落。多声部 BGM 可用 `music21` 逐轨写入主奏、贝斯、伴奏和打击乐，编好后导出 MusicXML。单声部旋律可以直接写成 ABC。
+2. 把自己写的源谱作为 `pipeline.py --input`。如果源谱只有旋律，可按风格选用 `--harmonize`、`--vary` 或前后奏参数。用户要求搜索现有曲目时用 `--query`。
+3. 核对出谱和音频。交付循环 BGM 时检查实际 WAV 时长与首尾衔接。在 `Report.md` 中说明旋律和编配的来源，记录为根据用户描述原创，并标明实际使用的音色库。
+
+在技能目录执行，例如将已写好的多声部源谱交给管线处理。
+
+```bash
+python3 scripts/pipeline.py --input ../../Tools/Agent/original.musicxml --name original
+```
 
 ## 三种用法
 

@@ -37,6 +37,10 @@ git submodule update --init --recursive
 
 从已初始化 `Tools/` 子模块的版本升级后，旧检出可能留在 `Tools/`。如果从拆仓前的版本升级，先运行 `git pull --no-recurse-submodules`。在首次初始化子模块前，将仍含本地配置或构建产物的旧工具目录移到仓库外备份，再运行 `git submodule update --init --recursive`。
 
+## 部署游戏库
+
+在新机器上启动游戏库、迁移已发布的游戏或连接客户端，请按 [SakuraGame 部署说明](Deployment.md) 操作。
+
 ## 如何使用
 
 在 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或其他能打开本地项目的 AI Agent 中，将仓库根目录设为当前项目。新建对话，请 Agent 先阅读项目的协作说明，再根据它的提问逐步推进。
