@@ -19,7 +19,7 @@ description: 按 SakuraGame 的游戏计划审查已实现的 Flutter Web 游戏
 
 ## 本机试玩
 
-核对 [Requirements.md](../../Requirements.md) 后从仓库根目录运行。
+核对 [Deployment.md 中的环境与工具版本](../../Deployment.md#环境与工具版本)后从仓库根目录运行。
 
 ```sh
 python3 -B Skills/review-game/scripts/preview_game.py

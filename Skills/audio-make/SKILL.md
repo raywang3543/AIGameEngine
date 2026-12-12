@@ -1,6 +1,6 @@
 ---
 name: audio-make
-description: 当用户提出创作乐谱要求时（如写旋律、作曲或创作游戏 BGM），由 Agent 根据描述从零编写旋律、和声、节奏和所需声部，保存为本地乐谱，再用 pipeline.py --input 编配、校验与渲染。支持按关键词从 music21 内置曲库或 thesession.org 检索现有曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 渲染 WAV、lameenc 编码 MP3。交付最终 MusicXML、SVG、WAV、MIDI、MP3 和 Report.md，中间产物自动清理。用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”时，也使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
+description: 当用户提出作曲需求（如写旋律、发展动机、编写新声部或创作游戏 BGM），先按 references/original-composition.md 采用 music-composition-skills 的流程填写 ARR-SPEC，再由 Agent 写成 MusicXML 或 ABC，用 pipeline.py --input 校验、出谱和渲染。支持按关键词从 music21 内置曲库或 thesession.org 检索现有曲谱，用 music21 做二次创作（移调/变速/换拍/截取/换乐器、和声编配、旋律变奏、前奏尾奏与组曲拼接），用 scoreproof 修复并生成校验报告与 SVG 五线谱，再用 tinysoundfont 渲染 WAV、lameenc 编码 MP3。交付最终 MusicXML、SVG、WAV、MIDI、MP3 和 Report.md，中间产物自动清理。用户提到乐谱、五线谱、ABC、MusicXML、MIDI、MP3、WAV、配伴奏、移调、改编、导出音频与谱面、爱尔兰民间音乐、thesession、music21、scoreproof，或者给出 .abc/.musicxml 文件要求“转成音频和谱面”时，也使用本技能。用户说“从技能的曲库中寻找乐谱”时，按 music21 内置曲库处理，检索时用 --source corpus。
 ---
 
 # 乐谱管线（audio-make）
@@ -79,9 +79,11 @@ python3 scripts/env_check.py --full   # 自检：解释器、依赖、WAV 引擎
 
 ## 从描述创作原创乐谱
 
-1. 从用户描述确定曲风、情绪、速度、长度和用途，再写主旋律、和声、节奏及段落。多声部 BGM 可用 `music21` 逐轨写入主奏、贝斯、伴奏和打击乐，编好后导出 MusicXML。单声部旋律可以直接写成 ABC。
-2. 把自己写的源谱作为 `pipeline.py --input`。如果源谱只有旋律，可按风格选用 `--harmonize`、`--vary` 或前后奏参数。用户要求搜索现有曲目时用 `--query`。
-3. 核对出谱和音频。交付循环 BGM 时检查实际 WAV 时长与首尾衔接。在 `Report.md` 中说明旋律和编配的来源，记录为根据用户描述原创，并标明实际使用的音色库。
+1. 新写旋律、发展已有动机或为配乐编写新声部时，动笔前先读作曲工作流。按立意、曲式、主题发展、旋律与和声、配器、出谱的顺序完成 `ARR-SPEC`，再把逐音符的源谱写入 `Tools/Agent/`。多声部用 MusicXML，单声部可用 ABC。详见[原创作曲流程](references/original-composition.md)。
+2. 将写好的源谱交给 `pipeline.py --input`，沿用 `audio-make` 的修复、出谱和音频渲染。需要脚本代做变奏或快速伴奏时按曲目选用二次创作参数，并在渲染后对照 `ARR-SPEC` 核对结果。见[二次创作参数](references/compose-ops.md)。
+3. 核对最终乐谱和音频。循环 BGM 检查实际 WAV 时长和首尾衔接，有游戏播放环境时用实际交付格式试听。交付报告记录旋律和编配来源、主要创作决定与实际使用的音色库。
+
+已有乐谱只需转换、移调、变速、换乐器或应用已有编配参数时，直接走 `--input`。用户要求寻找现有曲目时用 `--query`。
 
 在技能目录执行，例如将已写好的多声部源谱交给管线处理。
 
@@ -295,6 +297,8 @@ audio-make/
 │       └── advanced/              # 进阶库：FluidR3_GM_GS / TimGM6mb / SGM_V2_01 / Arachno，按需指定
 ├── references/
 │   ├── compose-ops.md     # 二次创作参数完整说明
+│   ├── original-composition.md # 原创作曲流程与本地出谱交接
+│   ├── music-composition-skills/ # 作曲子技能、ARR-SPEC 模板与参考资料
 │   ├── scoreproof.md      # scoreproof 接口与报告字段
 │   ├── thesession-api.md  # API 结构与 ABC 头合成规则
 │   └── troubleshooting.md # 环境与常见故障
