@@ -28,17 +28,17 @@
         </div>
         <p class="game-count" id="game-count" role="status" aria-live="polite">{{count}}款游戏</p>
       </div>
-      <section class="game-library{{#unless count}} is-empty{{/unless}}" id="games" aria-label="游戏列表" tabindex="-1">
+      <section class="game-library{{#unless count}} is-empty{{/unless}}" id="games" data-count="{{count}}" aria-label="游戏列表" tabindex="-1">
         {{#each games}}{{> card canDelete=../canDelete}}{{/each}}
         <div class="library-empty" id="library-empty"{{#if count}} hidden{{/if}}>
           <img src="/_portal/empty-library.svg" width="160" height="144" alt="">
           <p>游戏库暂无游戏</p>
         </div>
+        <div class="library-notice" id="no-results" hidden>
+          <span>没有找到匹配的游戏</span>
+          <button type="button" id="clear-filters">查看全部游戏</button>
+        </div>
       </section>
-      <div class="library-notice" id="no-results" hidden>
-        <span>没有找到匹配的游戏</span>
-        <button type="button" id="clear-filters">查看全部游戏</button>
-      </div>
     </main>
     <div id="portal-status" role="status" aria-live="polite"></div>
   </div>

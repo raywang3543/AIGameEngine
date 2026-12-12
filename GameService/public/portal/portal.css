@@ -39,14 +39,14 @@ a { color: inherit; }
   --safe-bottom: env(safe-area-inset-bottom);
   --safe-left: env(safe-area-inset-left);
   --scale: min(calc(var(--layout-width) * .01), calc(var(--layout-height) * .0177778));
-  --outer-x: max(10px, calc(var(--layout-width) * .0145));
-  --outer-y: max(10px, calc(var(--scale) * 1.55));
+  --outer-x: clamp(12px, calc(var(--layout-width) * .04), 80px);
+  --outer-y: clamp(12px, calc(var(--scale) * 3.2), 64px);
   --grid-gap: max(8px, calc(var(--scale) * .9));
   --section-gap: max(10px, calc(var(--scale) * 1.28));
-  --radius: max(8px, calc(var(--scale) * 1.25));
-  --control-height: max(38px, calc(var(--scale) * 4.65));
+  --radius: clamp(8px, var(--scale), 16px);
+  --control-height: clamp(38px, calc(var(--scale) * 3.6), 68px);
   --action-height: max(30px, calc(var(--scale) * 3.55));
-  --control-text: max(15px, calc(var(--scale) * 2.55));
+  --control-text: clamp(15px, calc(var(--scale) * 1.5), 28px);
   --action-text: max(13px, calc(var(--scale) * 2.02));
 
   display: flex;
@@ -130,7 +130,8 @@ main {
 .search-box {
   position: relative;
   display: flex;
-  flex: 0 1 45%;
+  flex: 0 1 30%;
+  margin-inline-start: auto;
   align-items: center;
   min-width: 0;
 }
@@ -138,7 +139,7 @@ main {
 .search-box svg {
   position: absolute;
   left: max(8px, calc(var(--scale) * 1.45));
-  width: max(16px, calc(var(--scale) * 2.45));
+  width: max(16px, calc(var(--scale) * 1.55));
   height: auto;
   color: #c8d7ec;
   pointer-events: none;
@@ -148,7 +149,7 @@ main {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
-  padding: 0 max(8px, calc(var(--scale) * 1.1)) 0 max(30px, calc(var(--scale) * 5.1));
+  padding: 0 max(8px, calc(var(--scale) * 1.1)) 0 max(30px, calc(var(--scale) * 3.9));
   border: 1px solid #7189aa;
   border-radius: var(--radius);
   background: linear-gradient(160deg, #1a2842, #111c33 75%);
@@ -160,7 +161,7 @@ main {
 
 .game-count {
   flex: none;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding-inline-start: var(--grid-gap);
   white-space: nowrap;
 }
@@ -169,10 +170,10 @@ main {
   position: relative;
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(auto-fill, 340px);
-  grid-auto-rows: 240px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-auto-rows: clamp(212px, calc(var(--layout-height) * .32), 300px);
   align-content: start;
-  gap: 12px;
+  gap: var(--section-gap);
   min-width: 0;
   padding: 4px;
 }
@@ -186,7 +187,17 @@ main {
   scroll-padding: 4px;
 }
 
-.is-tv .game-library.is-empty { scrollbar-gutter: auto; }
+/* Sparse results share the available width, including after filtering. */
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) {
+  --card-columns: 1;
+  grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  align-content: stretch;
+  scrollbar-gutter: auto;
+}
+.game-library[data-count="2"] { --card-columns: 2; }
+.game-library[data-count="3"] { --card-columns: 3; }
+.game-library[data-count="0"] { scrollbar-gutter: auto; }
 
 .library-empty {
   position: absolute;
@@ -284,12 +295,99 @@ main {
   font: 900 var(--card-title)/1.09 'Portal Heading', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
+/* The category and synopsis become visible when there is room to read them. */
+.card-category, .card-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .game-card {
+  --scale: inherit;
+  --radius: clamp(14px, calc(var(--scale) * 1.9), 32px);
+  --action-height: clamp(36px, calc(var(--scale) * 3.7), 62px);
+}
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-category,
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-description {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.card-category {
+  color: var(--accent);
+  font-size: clamp(13px, calc(var(--scale) * 1.15), 24px);
+  font-weight: 700;
+}
+.card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-width: 32em;
+  color: var(--muted);
+  font-size: clamp(14px, calc(var(--scale) * 1.45), 27px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-art {
+  width: 80%;
+  height: 84%;
+}
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-copy {
+  --card-title: clamp(24px, calc(var(--scale) * 2.7), 56px);
+  gap: clamp(6px, var(--scale), 18px);
+  padding: clamp(14px, calc(var(--scale) * 2.4), 48px);
+}
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-action {
+  gap: clamp(4px, calc(var(--scale) * .8), 14px);
+  margin-top: clamp(2px, var(--scale), 18px);
+}
+.game-library[data-count="1"] .game-card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-rows: 1fr;
+}
+.game-library[data-count="1"] .card-media {
+  grid-area: 1 / 2;
+}
+.game-library[data-count="1"] .card-copy {
+  grid-area: 1 / 1;
+  --card-title: clamp(28px, calc(var(--scale) * 4.7), 94px);
+  padding: clamp(16px, calc(var(--scale) * 4.6), 94px);
+}
+.game-library[data-count="1"] .card-description { -webkit-line-clamp: 5; }
+.game-library[data-count="1"] .card-action { max-width: 28em; }
+.game-library[data-count="1"] .launch { flex-grow: 2; }
+.game-library:is([data-count="1"], [data-count="2"], [data-count="3"]) .card-action > * {
+  border-radius: 8px;
+  font-size: clamp(14px, calc(var(--scale) * 1.4), 27px);
+}
+@media (orientation: landscape) and (max-width: 740px), (orientation: portrait) and (max-height: 740px) {
+  .game-library[data-count="3"] { --card-columns: 2; grid-auto-rows: minmax(235px, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 440px), (orientation: portrait) and (max-width: 440px) {
+  .game-library:is([data-count="2"], [data-count="3"]) .card-copy {
+    gap: 5px;
+    padding: 10px 12px;
+  }
+  .game-library:is([data-count="2"], [data-count="3"]) .card-description {
+    -webkit-line-clamp: 2;
+    line-height: 1.4;
+  }
+}
+@media (orientation: portrait) {
+  .page-shell:not(.is-tv) .game-library { --card-columns: 1; }
+  .page-shell:not(.is-tv) .game-card { grid-template-columns: 1fr; grid-template-rows: 180px auto; }
+  .page-shell:not(.is-tv) :is(.card-copy, .card-media) { grid-area: auto; }
+}
+
 .card-action {
   display: flex;
   gap: max(4px, calc(var(--scale) * .65));
 }
 
-.is-tv .game-card:not(:focus-within) .card-action {
+.is-tv .game-library:not([data-count="1"], [data-count="2"], [data-count="3"]) .game-card:not(:focus-within) .card-action {
   height: 0;
   overflow: hidden;
   opacity: 0;
@@ -337,6 +435,8 @@ main {
 }
 
 .library-notice {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
